@@ -1,0 +1,21 @@
+# Gradle & build outputs
+.gradle/
+.kotlin/
+build/
+app/build/
+
+# Local environment & secrets (never commit GEMINI_API_KEY)
+local.properties
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+.DS_Store
+
+# Native / NDK
+.cxx/
+captures/
+
+# Separate web & backend repositories
+frontend/
+backend/

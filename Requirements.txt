@@ -1,0 +1,93 @@
+In the widget and in the timetable, remove the phone number of the staffs, remove the hall or classes. remove the Live Clock, Demo Class, Demo Break. we don't need demo anymore. During the class hours alone I'd need my widget to say which class right? other times, make it like, I should give what i'm currently doing right now. so make it touching interactive to say what I'm doing like, am i sleeping, or studying or coding. 
+
+Remove all the testing stuffs we did, like the personal event reminder example and stuffs, we're gonna do it properly this time.
+
+Saturdays are working days too, so don't exclude it from the day-th order rotations.
+
+This location stuffs would be better in smartwatches instead of phone because using my phone's location GPS would drain my battery and smartwatches are actually built to track location. Maybe if not WearOS, let's see if we could export the live GPS data to my backend
+
+I want to know how the lcoation reminder works? and what i think is, I'll predefine the coordinates around my house like, the entire area coordinates and if i stay within that coordinates from around 6:30PM to 8:00AM. it should remind me of the stuffs i'm gonna do at home, and if I go out from the home coordinates, Its propably means i'm going outside, so it should remind me the stuffs i got to do outside and this timing is also from 6:30PM to 8:00AM. and I'll probably be moving from 8:00AM to 9:00AM & around 4:30PM/5:30PM to 6:00PM/7:00PM that's means I'm in bus, so it should remind me of the stuffs i got to do on the bus, and from 9:00AM to 4:30PM, I'd be in college so It should remind me of stuffs I have to do in college. I'll also specify my college Coordinates.  And If i'm on leave, location shouldn't be tracked.
+
+Ok so for exams, semesters and CIAs MIGHT, MIGHT have some gaps between the other exams, so during that gap, we MAY have coaching class or regular class or we might not even have an gap. so whenever I upload my Exam Timetable, The OCR should detect the gap and should ask me if its coaching class or regular class. and assign the coaching class of the subject of the exam the next day, and remember, It should always have an edit option, in case things got wrong. don't have that edit option everywhere, just put a button in the settings and make its way from there.
+
+Remove the attendance totally, make it 100%. I'll just manually enter it later when I got my attendance percentage. 
+
+This is my syllabus, make its way around it, and also, Make 2 separate tracker, one for the syllabus completed by my college and the one I personally complete. Rememeber one thing, It should list all the courses first, and then the first dropdown should the units. and then the second dropdown should be the concepts.
+
+Course: Matrices & Calculas(Maths/M&C) - 60 periods
+
+
+UNIT I  MATRICES Characteristic equation; Eigenvalues and Eigenvectors of a real matrix, Properties; Statement and applications of Cayley-Hamilton theorem; Diagonalisation of a real symmetric matrix by Similarity and Orthogonal transformation; Quadratic form - Reduction of quadratic form to canonical form by orthogonal transformation – Applications: Stretching of an elastic membrane. 
+
+UNIT II   DIFFERENTIAL CALCULUS Limits and Continuity, properties of limit and classification of discontinuities; Tangent problems; Differentiation – Standard forms, Successive differentiation and Leibnitz theorem, Mean value theorem, Rolle’s theorem – Applications : Maxima and Minima of functions of one variable. 
+
+UNIT III   FUNCTIONS OF SEVERAL VARIABLES Partial derivatives; Euler’s theorem for homogenous functions; Total derivatives; Differentiation of implicit functions – Jacobians, Taylor’s expansion – Applications: Maxima and minima of functions of two variables and Lagrange’s method of undetermined multipliers. 
+
+UNIT IV   INTEGRAL CALCULUS Definite and indefinite integrals; Properties of integrals; Methods of integration – Substitution method, Integration by parts, Bernoulli’s formula – Reduction formulae involving exponential and trigonometric functions. 
+
+UNIT V   MULTIPLE INTEGRALS Double integration – Cartesian and polar coordinates, change of order of integration, Change of Variables; Triple integration in Cartesian co-ordinates – Area as double integral – Volume as triple integral. 
+
+
+Course: Communication Skills For Engineers 1(English) - 30 periods
+
+UNIT I  (No name, so exclude the unit name, just show Unit1) Language focus - Word Formation - Prefix and suffix, Synonyms, Antonyms; Reading - Sub-skills of Reading, Skimming, Scanning, inferring; Writing -Description of Gadgets and Process; Sounds in English. 
+
+UNIT II  Language focus - Spelling - Homophones - Homonyms - Words used as Nouns and Verbs - Comparative Adjectives; Reading - Extensive reading; Letter writing - invitation; acceptance and declining letter - simple expressions. 
+
+UNIT III  Language focus - Phrasal verbs - Acronyms - Abbreviations - Tenses; Use of Adjectives and Adverbs; Reading - Note Making; Writing - Paragraph Writing - compare and contrast, and Analytical, Discourse markers, travelogue. 
+
+UNIT IV  Language focus - Cause and Effect Expressions - Subject Verb Agreement - Wh questions - Yes or No questions; Reading - Developing analytical skills, Deductive and inductive reasoning; Writing - Instructions, Minutes of meeting. 
+
+UNIT V Language focus - Articles - Sentence Structures - Single line definition; Reading - Interpreting visual information, Writing - Flow Chart, Pie Chart, Bar Chart and Tabular column. 
+
+(This is communication lab - 30 periods)LIST OF EXERCISES 1. Self-Introduction and SWOT Analysis 2. JAM 3. Narration of a story or an incident 4. Tongue twisters 5. My day 6. Shadowing 7. Short speeches by adopting the speakers of your choice 8. Presentation Skills 
+
+Course: Programming In C(C/CS) - 45 periods
+
+UNIT I  BASICS of C PROGRAMMING 
+
+Introduction to programming paradigms - Applications of C Language, Structure of C program,
+C programming: Data Types, Constants, Enumeration Constants, Keywords, Operators:
+Precedence and Associativity — Expressions; Input/output statements - Assignment statements,
+Decision making statements, Switch statement, Looping statements.
+
+UNIT II ARRAYS AND STRINGS 
+
+Introduction to Arrays - Declaration, Initialization, One dimensional array, Two dimensional
+arrays;  String operations - Read, Write, String Handling Functions - length, compare,
+concatenate, copy; Array of Strings; Enumerated Data type.
+
+UNIT III  FUNCTIONS AND POINTERS 
+Function definition - Function prototype, function call, Built-in functions (string functions, math
+functions), Recursion Functions; Pointers - Pointer operators, Pointer arithmetic, Arrays and
+pointers, Array of pointers, Parameter passing - Pass by value, Pass by reference.
+
+UNIT IV STRUCTURES AND UNION 
+Structures - Definition, Declaration, Initialization; Nesting of structures — Pointer and Structures,
+Array of structures, Self-referential structures; Union - Declaring unions, Declaring variables
+and pointers to unions, Access members, operations on union; Storage classes.
+
+UNIT V THE PREPROCESSOR AND FILES
+The C Preprocessor - Macro substitution; Files - Why files, opening and closing a data file,
+reading and writing a data file, processing a data file, unformatted data files, Errors during File
+processing.
+
+
+Course: Physics for information Science 1(Physics) - 45 Periods
+
+UNIT I ELECTRICAL PROPERTIES OF MATERIALS CONDUCTORS: Introduction to conducting materials-Merits and demerits of classical free electron theory; Quantum free electron theory - Fermi -Dirac distribution function - Effect of temperature on Fermi function; Density of energy states - Carrier concentration in metals. SUPERCONDUCTORS: Introduction of Superconductivity, Properties of Superconductors, BCS theory (Qualitative); Type - I and Type II Superconductors - High temperature superconductors; Applications - Magnetic Levitation - SQUID.    
+
+UNIT II SEMICONDUCTING MATERIALS   Types of Semiconductors - Elemental and Compound semiconductor; Intrinsic semiconductor: Expressions for density of electrons, holes and carrier concentration - Fermi level - Variation of Fermi level with temperature; Electrical conductivity - Band gap determination; Extrinsic semiconductors: n- type and p - type semiconductors (No derivation) - Hall effect - Determination of Hall coefficient –Basics of P-N Junction diode- Applications: LED - Solar cell.  
+
+UNIT III LASER AND OPTICAL FIBER Laser: Characteristics of laser - Stimulated absorption, spontaneous emission and stimulated emission - Population inversion; Pumping methods; Types of lasers - Nd-YAG, CO2 and semiconductor (Homo) lasers - Applications: Laser Cutting - Welding - Bar code scanner. Optical fiber: Principle, propagation of light through optical fiber - expressions for numerical aperture and acceptance angle; Types of optical fibers- Applications: Fiber optical communication system (block diagram).  
+
+UNIT IV MAGNETIC MATERIALS   Introduction- Basic definitions-Classifications of dia, para, Ferro - Domain theory of ferromagnetism -Energies involved in the growth of magnetic domains- Hysteresis -Explanation of hysteresis curve based on domain theory- Soft and hard magnetic materials - Ferrites -Magneto resistance-Colossal Magneto Resistance- Giant magnetoresistance- Applications - Spintronics and devices. 
+
+UNIT V QUANTUM MECHANICS AND  QUANTUM COMPUTING    Quantum mechanics : Wave particle duality- matter waves - de-Broglie wavelength; Wave function - Physical significance of the wave function- Einstein photoelectric effect - Schrodinger’s time independent and time dependent equations - Applications: Particle in one dimensional box -degenerate and non-degenerate states. Quantum Computing: Introduction to Quantum Computation -Quantum bits, Bloch sphere representation of a qubit, multiple qubits - Quantum Circuits: Single qubit gates -X Gate,Y Gate, Z Gate, Hadamarn gate, Multiple qubit gatescontroled NOT gate. 
+
+
+There is also Physics Laboratory and EG and EB Laboratory. I'll Manually enter the number of periods & the syllabus myself later.
+
+Shared notes is what i'm concerned about. It requires my laptop be turned on all the  time which is impossible. I'll deploy this in render or something but i just want this to work even without my laptop. in that way, both my backend and my phone will be synced right? my shared notes will be synced?
+
+And the classmates Directory, Change the name to Contact. Because I'd also like to include my teachers, HODs number, so yaa. and also, remove every already pre-defined entries. 

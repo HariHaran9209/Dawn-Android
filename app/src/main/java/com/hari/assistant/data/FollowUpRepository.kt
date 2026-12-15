@@ -1,0 +1,69 @@
+package com.hari.assistant.data
+
+import android.content.Context
+import com.hari.assistant.domain.SeedDataFactory
+import com.hari.assistant.model.FollowUpAppData
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import java.io.File
+
+class FollowUpRepository(
+    private val filesDir: File,
+) {
+    constructor(context: Context) : this(context.applicationContext.filesDir)
+
+    private val dataFile: File
+        get() = File(filesDir, FILE_NAME)
+
+    private val json = Json {
+        ignoreUnknownKeys = true
+        encodeDefaults = true
+        prettyPrint = false
+    }
+
+    @Synchronized
+    fun load(): FollowUpAppData {
+        val sourceFile = when {
+            dataFile.exists() -> dataFile
+            File(filesDir, LEGACY_FILE_NAME).exists() -> File(filesDir, LEGACY_FILE_NAME)
+            else -> null
+        }
+        if (sourceFile == null) {
+            val seed = SeedDataFactory.createDefaultData()
+            save(seed)
+            return seed
+        }
+        return runCatching {
+            val raw = sourceFile.readText()
+            val decoded = json.decodeFromString<FollowUpAppData>(raw)
+            if (sourceFile != dataFile) save(decoded)
+            decoded
+        }.getOrElse {
+            val seed = SeedDataFactory.createDefaultData()
+            save(seed)
+            seed
+        }
+    }
+
+    @Synchronized
+    fun save(data: FollowUpAppData) {
+        val tempFile = File(filesDir, "$FILE_NAME.tmp")
+        tempFile.writeText(json.encodeToString(data))
+        if (!tempFile.renameTo(dataFile)) {
+            dataFile.writeText(json.encodeToString(data))
+            tempFile.delete()
+        }
+    }
+
+    @Synchronized
+    fun resetToSeedData(): FollowUpAppData {
+        val seed = SeedDataFactory.createDefaultData()
+        save(seed)
+        return seed
+    }
+
+    companion object {
+        private const val FILE_NAME = "dawn_data_v2.json"
+        private const val LEGACY_FILE_NAME = "followup_data_v2.json"
+    }
+}

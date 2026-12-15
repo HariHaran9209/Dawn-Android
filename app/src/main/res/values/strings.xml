@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Dawn</string>
+    <string name="widget_description">Shows today\'s Day-th order, current class countdown till it ends, and next class. Tap to open today\'s timetable.</string>
+</resources>
