@@ -70,9 +70,13 @@ import com.hari.assistant.model.ExamGapMode
 import com.hari.assistant.model.LeaveType
 import com.hari.assistant.ui.AttendanceSubTab
 import com.hari.assistant.ui.FollowUpUiState
+import com.hari.assistant.ui.components.GlassSegmentedTabs
+import com.hari.assistant.ui.components.LocalDawnBottomInset
+import com.hari.assistant.ui.components.LocalDawnTopInset
 import com.hari.assistant.ui.components.SectionCard
 import com.hari.assistant.ui.components.SectionHeader
 import com.hari.assistant.ui.components.StatusPill
+import com.hari.assistant.ui.theme.DawnGlassColors
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.TextStyle
@@ -92,18 +96,12 @@ fun AttendanceScreen(
     onDeleteCalendarNote: (String) -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
-        PrimaryTabRow(
-            selectedTabIndex = uiState.attendanceSubTab.ordinal,
-            containerColor = MaterialTheme.colorScheme.surface,
-        ) {
-            AttendanceSubTab.entries.forEach { tab ->
-                Tab(
-                    selected = uiState.attendanceSubTab == tab,
-                    onClick = { onSelectSubTab(tab) },
-                    text = { Text(tab.label) },
-                )
-            }
-        }
+        Spacer(modifier = Modifier.height(LocalDawnTopInset.current))
+        GlassSegmentedTabs(
+            labels = AttendanceSubTab.entries.map { it.label },
+            selectedIndex = uiState.attendanceSubTab.ordinal,
+            onSelect = { idx -> onSelectSubTab(AttendanceSubTab.entries[idx]) },
+        )
 
         when (uiState.attendanceSubTab) {
             AttendanceSubTab.TRACKER -> AttendanceTrackerContent(
@@ -139,7 +137,12 @@ private fun AttendanceTrackerContent(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(
+            start = 16.dp,
+            end = 16.dp,
+            top = 10.dp,
+            bottom = LocalDawnBottomInset.current,
+        ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
@@ -178,18 +181,18 @@ private fun AttendanceTrackerContent(
                 ) {
                     StatusPill(
                         text = "${summary.collegeLeaveCount} College Leave",
-                        containerColor = Color(0xFF1F3B4D),
-                        contentColor = Color(0xFFA8C7FA),
+                        containerColor = DawnGlassColors.IceBlueGlass,
+                        contentColor = DawnGlassColors.IceBlue,
                     )
                     StatusPill(
                         text = "${summary.unannouncedLeaveCount} Personal Leave",
-                        containerColor = MaterialTheme.colorScheme.errorContainer,
-                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                        containerColor = DawnGlassColors.CoralGlass,
+                        contentColor = DawnGlassColors.Coral,
                     )
                     StatusPill(
                         text = "${summary.upcomingLeaveCount} Upcoming",
-                        containerColor = Color(0xFF3E301B),
-                        contentColor = Color(0xFFFFB86C),
+                        containerColor = DawnGlassColors.AmberGlass,
+                        contentColor = DawnGlassColors.Amber,
                     )
                 }
             }
@@ -316,7 +319,12 @@ private fun AttendanceCalendarContent(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(
+            start = 16.dp,
+            end = 16.dp,
+            top = 10.dp,
+            bottom = LocalDawnBottomInset.current,
+        ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
@@ -482,14 +490,15 @@ private fun AttendanceCalendarContent(
 
                 selectedSchedule.examOnDay?.let { ex ->
                     Surface(
-                        color = Color(0xFF4B2848).copy(alpha = 0.65f),
-                        shape = RoundedCornerShape(12.dp),
+                        color = DawnGlassColors.PurpleGlass,
+                        shape = RoundedCornerShape(14.dp),
+                        border = BorderStroke(1.dp, DawnGlassColors.PurpleBorder),
                     ) {
                         val subjName = ex.customSubjectName.ifBlank { subjectMap[ex.subjectId]?.name ?: ex.subjectId }
                         Text(
                             text = "${ex.examType.label}: $subjName • ${ex.startTime}–${ex.endTime}",
                             style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
-                            color = Color(0xFFF3B8F0),
+                            color = DawnGlassColors.Purple,
                             modifier = Modifier.padding(10.dp),
                         )
                     }

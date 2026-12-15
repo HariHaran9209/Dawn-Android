@@ -2,6 +2,7 @@ package com.hari.assistant.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -64,10 +65,15 @@ import com.hari.assistant.model.TimeCategory
 import com.hari.assistant.model.WIDGET_ACTIVITY_OPTIONS
 import com.hari.assistant.ui.AttendanceSubTab
 import com.hari.assistant.ui.FollowUpUiState
+import com.hari.assistant.ui.components.LocalDawnBottomInset
+import com.hari.assistant.ui.components.LocalDawnTopInset
 import com.hari.assistant.ui.components.SectionCard
 import com.hari.assistant.ui.components.SectionHeader
 import com.hari.assistant.ui.components.StatusPill
 import com.hari.assistant.ui.components.formatMinutesReadable
+import com.hari.assistant.ui.components.liquidGlassBorder
+import com.hari.assistant.ui.theme.DawnGlassColors
+import androidx.compose.ui.graphics.Brush
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.time.temporal.ChronoUnit
@@ -131,23 +137,21 @@ fun TodayDashboardScreen(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(
+            start = 16.dp,
+            end = 16.dp,
+            top = LocalDawnTopInset.current,
+            bottom = LocalDawnBottomInset.current,
+        ),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         // 1. Hero Home Widget Preview + Current & Next Class OR Interactive Activity
         item {
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(onClick = onOpenTodayTimetable),
-                color = MaterialTheme.colorScheme.surfaceVariant,
-                shape = RoundedCornerShape(22.dp),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
+            SectionCard(
+                modifier = Modifier.clickable(onClick = onOpenTodayTimetable),
+                elevated = true,
+                cornerRadius = 26.dp,
             ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -165,21 +169,22 @@ fun TodayDashboardScreen(
                             DayScheduleStatus.COLLEGE_LEAVE -> "COLLEGE LEAVE"
                             DayScheduleStatus.WEEKEND -> "SUNDAY OFF"
                         }
-                        val badgeBg = when (todaySchedule.status) {
-                            DayScheduleStatus.ACTIVE -> MaterialTheme.colorScheme.primaryContainer
-                            DayScheduleStatus.EXAM_PAUSED -> Color(0xFF4B2848)
-                            DayScheduleStatus.COLLEGE_LEAVE -> Color(0xFF1F3B4D)
-                            DayScheduleStatus.WEEKEND -> MaterialTheme.colorScheme.surface
+                        val (badgeBg, badgeFg, badgeDot) = when (todaySchedule.status) {
+                            DayScheduleStatus.ACTIVE -> Triple(Color(0x1EFFFFFF), Color.White, DawnGlassColors.Mint)
+                            DayScheduleStatus.EXAM_PAUSED -> Triple(DawnGlassColors.PurpleGlass, DawnGlassColors.Purple, DawnGlassColors.Purple)
+                            DayScheduleStatus.COLLEGE_LEAVE -> Triple(DawnGlassColors.IceBlueGlass, DawnGlassColors.IceBlue, DawnGlassColors.IceBlue)
+                            DayScheduleStatus.WEEKEND -> Triple(Color(0x14FFFFFF), DawnGlassColors.TextMuted, null)
                         }
                         StatusPill(
                             text = badgeText,
                             containerColor = badgeBg,
-                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            contentColor = badgeFg,
+                            dotColor = badgeDot,
                         )
                         Text(
                             text = "Tap for Today's Timetable →",
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = DawnGlassColors.TextMuted,
                         )
                     }
 
@@ -194,7 +199,7 @@ fun TodayDashboardScreen(
                                 Text(
                                     text = "CURRENT CLASS",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = Color(0xFF6CE5B1),
+                                    color = DawnGlassColors.Mint,
                                 )
                                 Text(
                                     text = current.subject.name,
@@ -210,9 +215,11 @@ fun TodayDashboardScreen(
                                 )
                             }
                             Spacer(modifier = Modifier.width(10.dp))
-                            Surface(
-                                color = Color(0xFF133329),
-                                shape = RoundedCornerShape(14.dp),
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .background(DawnGlassColors.MintGlass)
+                                    .border(1.dp, DawnGlassColors.MintBorder, RoundedCornerShape(16.dp)),
                             ) {
                                 Column(
                                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -221,12 +228,12 @@ fun TodayDashboardScreen(
                                     Text(
                                         text = DayOrderEngine.formatDurationHms(classNow.remainingSecondsInCurrent),
                                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                        color = Color(0xFF6CE5B1),
+                                        color = DawnGlassColors.Mint,
                                     )
                                     Text(
                                         text = "till ends",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = Color(0xFFA7F3D0),
+                                        color = DawnGlassColors.Mint.copy(alpha = 0.8f),
                                     )
                                 }
                             }
@@ -238,8 +245,8 @@ fun TodayDashboardScreen(
                                 .fillMaxWidth()
                                 .height(6.dp)
                                 .clip(RoundedCornerShape(999.dp)),
-                            color = Color(0xFF6CE5B1),
-                            trackColor = MaterialTheme.colorScheme.surface,
+                            color = DawnGlassColors.Mint,
+                            trackColor = Color(0x1AFFFFFF),
                         )
                     } else {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -279,8 +286,9 @@ fun TodayDashboardScreen(
 
                     // Next Class row
                     Surface(
-                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.75f),
-                        shape = RoundedCornerShape(14.dp),
+                        color = Color(0x0EFFFFFF),
+                        shape = RoundedCornerShape(16.dp),
+                        border = BorderStroke(1.dp, Color(0x1AFFFFFF)),
                     ) {
                         Row(
                             modifier = Modifier
@@ -344,7 +352,6 @@ fun TodayDashboardScreen(
                         Spacer(modifier = Modifier.width(6.dp))
                         Text("Pin Home Widget", style = MaterialTheme.typography.labelMedium)
                     }
-                }
             }
         }
 
@@ -373,8 +380,8 @@ fun TodayDashboardScreen(
                             }
                             StatusPill(
                                 text = "${note.category.emoji} $whenText: ${note.title}",
-                                containerColor = Color(0xFF3E301B),
-                                contentColor = Color(0xFFFFD54F),
+                                containerColor = DawnGlassColors.AmberGlass,
+                                contentColor = DawnGlassColors.Amber,
                             )
                         }
                     }
@@ -396,12 +403,12 @@ fun TodayDashboardScreen(
                         val isToday = dayInfo.date == today
                         val (chipBg, mainLabel, subLabel) = when (dayInfo.status) {
                             DayScheduleStatus.ACTIVE -> Triple(
-                                if (isToday) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                                if (isToday) DawnGlassColors.ActivePillFill else Color(0x10FFFFFF),
                                 "D${dayInfo.dayOrder}",
                                 "Order ${dayInfo.dayOrder}",
                             )
                             DayScheduleStatus.COLLEGE_LEAVE -> Triple(
-                                Color(0xFF1F3B4D),
+                                DawnGlassColors.IceBlueGlass,
                                 "Leave",
                                 dayInfo.rotatedSlotOrder?.let { "D$it ↻" } ?: "Rotated",
                             )
@@ -410,28 +417,32 @@ fun TodayDashboardScreen(
                                 val gap = dayInfo.gapDayInfo
                                 when {
                                     ex != null -> Triple(
-                                        Color(0xFF4B2848),
+                                        DawnGlassColors.PurpleGlass,
                                         ex.customSubjectName.ifBlank { subjectMap[ex.subjectId]?.shortName ?: "Exam" },
                                         ex.examType.label,
                                     )
                                     gap?.mode == ExamGapMode.COACHING_CLASS -> Triple(
-                                        Color(0xFF1F3B4D),
+                                        DawnGlassColors.IceBlueGlass,
                                         subjectMap[gap.coachingSubjectId]?.shortName ?: "Coach",
                                         "Coaching",
                                     )
-                                    else -> Triple(Color(0xFF4B2848), "Pause", "Exam Gap")
+                                    else -> Triple(DawnGlassColors.PurpleGlass, "Pause", "Exam Gap")
                                 }
                             }
                             DayScheduleStatus.WEEKEND -> Triple(
-                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                                Color(0x08FFFFFF),
                                 "Off",
                                 "Sun",
                             )
                         }
                         Surface(
                             color = chipBg,
-                            shape = RoundedCornerShape(14.dp),
-                            border = if (isToday) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null,
+                            shape = RoundedCornerShape(16.dp),
+                            border = if (isToday) {
+                                BorderStroke(1.dp, DawnGlassColors.ActivePillBorder)
+                            } else {
+                                BorderStroke(1.dp, Color(0x1AFFFFFF))
+                            },
                         ) {
                             Column(
                                 modifier = Modifier
@@ -704,15 +715,12 @@ fun TodayDashboardScreen(
 
         // 6. AI Discipline Coach Bridge
         item {
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(onClick = onOpenCoachWithSummary),
-                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
-                shape = RoundedCornerShape(18.dp),
+            SectionCard(
+                modifier = Modifier.clickable(onClick = onOpenCoachWithSummary),
+                elevated = true,
+                cornerRadius = 22.dp,
             ) {
                 Row(
-                    modifier = Modifier.padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
@@ -720,13 +728,13 @@ fun TodayDashboardScreen(
                         modifier = Modifier
                             .size(40.dp)
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primary),
+                            .background(Color.White),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.AutoAwesome,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimary,
+                            tint = Color(0xFF07090D),
                         )
                     }
                     Column(modifier = Modifier.weight(1f)) {
@@ -755,10 +763,17 @@ private fun MetricTile(
     accent: Color,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
-        modifier = modifier,
-        color = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(18.dp),
+    val shape = RoundedCornerShape(22.dp)
+    Box(
+        modifier = modifier
+            .clip(shape)
+            .background(
+                brush = Brush.verticalGradient(
+                    listOf(DawnGlassColors.GlassFillTop, DawnGlassColors.GlassFillBottom),
+                ),
+                shape = shape,
+            )
+            .border(liquidGlassBorder(), shape),
     ) {
         Column(
             modifier = Modifier.padding(14.dp),

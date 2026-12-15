@@ -78,9 +78,13 @@ import com.hari.assistant.model.SubjectInfo
 import com.hari.assistant.model.TimeCategory
 import com.hari.assistant.ui.FollowUpUiState
 import com.hari.assistant.ui.TimetableSubTab
+import com.hari.assistant.ui.components.GlassSegmentedTabs
+import com.hari.assistant.ui.components.LocalDawnBottomInset
+import com.hari.assistant.ui.components.LocalDawnTopInset
 import com.hari.assistant.ui.components.SectionCard
 import com.hari.assistant.ui.components.SectionHeader
 import com.hari.assistant.ui.components.StatusPill
+import com.hari.assistant.ui.theme.DawnGlassColors
 import kotlinx.coroutines.launch
 import java.time.Duration
 import java.time.LocalDate
@@ -118,23 +122,18 @@ fun TimetableScreen(
     onShowMessage: (String) -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
-        PrimaryTabRow(
-            selectedTabIndex = uiState.timetableSubTab.ordinal,
-            containerColor = MaterialTheme.colorScheme.surface,
-        ) {
-            TimetableSubTab.entries.forEach { tab ->
-                val label = if (tab == TimetableSubTab.ALL_DAYS) {
+        Spacer(modifier = Modifier.height(LocalDawnTopInset.current))
+        GlassSegmentedTabs(
+            labels = TimetableSubTab.entries.map { tab ->
+                if (tab == TimetableSubTab.ALL_DAYS) {
                     "All Days (1–${uiState.data.config.cycleLength})"
                 } else {
                     tab.label
                 }
-                Tab(
-                    selected = uiState.timetableSubTab == tab,
-                    onClick = { onSelectSubTab(tab) },
-                    text = { Text(label) },
-                )
-            }
-        }
+            },
+            selectedIndex = uiState.timetableSubTab.ordinal,
+            onSelect = { idx -> onSelectSubTab(TimetableSubTab.entries[idx]) },
+        )
 
         when (uiState.timetableSubTab) {
             TimetableSubTab.TODAY_DAY_TO_DAY -> TodayDayToDayContent(
@@ -186,7 +185,12 @@ private fun TodayDayToDayContent(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(
+            start = 16.dp,
+            end = 16.dp,
+            top = 10.dp,
+            bottom = LocalDawnBottomInset.current,
+        ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
@@ -248,8 +252,9 @@ private fun TodayDayToDayContent(
                 )
                 schedule.examOnDay?.let { ex ->
                     Surface(
-                        color = Color(0xFF4B2848).copy(alpha = 0.6f),
-                        shape = RoundedCornerShape(14.dp),
+                        color = DawnGlassColors.PurpleGlass,
+                        shape = RoundedCornerShape(16.dp),
+                        border = BorderStroke(1.dp, DawnGlassColors.PurpleBorder),
                     ) {
                         Column(
                             modifier = Modifier
@@ -263,7 +268,7 @@ private fun TodayDayToDayContent(
                             Text(
                                 text = subjName,
                                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                color = Color(0xFFF3B8F0),
+                                color = DawnGlassColors.Purple,
                             )
                             Text(
                                 text = "${ex.title} • ${ex.startTime}–${ex.endTime}",
@@ -275,8 +280,9 @@ private fun TodayDayToDayContent(
                 }
                 schedule.gapDayInfo?.takeIf { it.mode == ExamGapMode.COACHING_CLASS }?.let { gap ->
                     Surface(
-                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
-                        shape = RoundedCornerShape(14.dp),
+                        color = DawnGlassColors.ActivePillFill,
+                        shape = RoundedCornerShape(16.dp),
+                        border = BorderStroke(1.dp, DawnGlassColors.ActivePillBorder),
                     ) {
                         Column(
                             modifier = Modifier
@@ -318,12 +324,12 @@ private fun TodayDayToDayContent(
                     val isNext = selectedDate == uiState.effectiveNow.toLocalDate() && period.id == nextId
 
                     Surface(
-                        color = if (isCurrent) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f) else MaterialTheme.colorScheme.surface,
-                        shape = RoundedCornerShape(18.dp),
+                        color = if (isCurrent) Color(0x18FFFFFF) else Color(0x0DFFFFFF),
+                        shape = RoundedCornerShape(20.dp),
                         border = when {
-                            isCurrent -> BorderStroke(1.5.dp, Color(0xFF6CE5B1))
-                            isNext -> BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.6f))
-                            else -> null
+                            isCurrent -> BorderStroke(1.5.dp, DawnGlassColors.MintBorder)
+                            isNext -> BorderStroke(1.dp, Color(0x38FFFFFF))
+                            else -> BorderStroke(1.dp, Color(0x16FFFFFF))
                         },
                     ) {
                         Row(
@@ -355,21 +361,21 @@ private fun TodayDayToDayContent(
                                     if (isCurrent) {
                                         StatusPill(
                                             text = "NOW • ${DayOrderEngine.formatDurationHms(uiState.classStatusNow.remainingSecondsInCurrent)} left",
-                                            containerColor = Color(0xFF133329),
-                                            contentColor = Color(0xFF6CE5B1),
+                                            containerColor = DawnGlassColors.MintGlass,
+                                            contentColor = DawnGlassColors.Mint,
                                         )
                                     } else if (isNext) {
                                         StatusPill(
                                             text = "NEXT",
-                                            containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            containerColor = DawnGlassColors.ActivePillFill,
+                                            contentColor = Color.White,
                                         )
                                     }
                                     if (period.isLab) {
                                         StatusPill(
                                             text = "LAB",
-                                            containerColor = Color(0xFF3E301B),
-                                            contentColor = Color(0xFFFFB86C),
+                                            containerColor = DawnGlassColors.AmberGlass,
+                                            contentColor = DawnGlassColors.Amber,
                                         )
                                     }
                                 }
@@ -466,7 +472,12 @@ private fun AllDaysTimetableContent(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(
+            start = 16.dp,
+            end = 16.dp,
+            top = 10.dp,
+            bottom = LocalDawnBottomInset.current,
+        ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
@@ -624,14 +635,19 @@ private fun ExamsTimetableContent(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(
+            start = 16.dp,
+            end = 16.dp,
+            top = 10.dp,
+            bottom = LocalDawnBottomInset.current,
+        ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
             Surface(
-                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
-                shape = RoundedCornerShape(20.dp),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)),
+                color = Color(0x12FFFFFF),
+                shape = RoundedCornerShape(22.dp),
+                border = BorderStroke(1.dp, Color(0x2EFFFFFF)),
             ) {
                 Column(
                     modifier = Modifier
@@ -812,8 +828,8 @@ private fun ExamsTimetableContent(
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             StatusPill(
                                 text = exam.examType.label,
-                                containerColor = Color(0xFF4B2848),
-                                contentColor = Color(0xFFF3B8F0),
+                                containerColor = DawnGlassColors.PurpleGlass,
+                                contentColor = DawnGlassColors.Purple,
                             )
                             if (exam.pausesDayCycle) {
                                 StatusPill(

@@ -55,6 +55,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.hari.assistant.model.Classmate
 import com.hari.assistant.ui.FollowUpUiState
+import com.hari.assistant.ui.components.LocalDawnBottomInset
+import com.hari.assistant.ui.components.LocalDawnTopInset
 import com.hari.assistant.ui.components.SectionHeader
 import com.hari.assistant.ui.components.StatusPill
 
@@ -112,7 +114,12 @@ fun ClassmatesScreen(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(
+            start = 16.dp,
+            end = 16.dp,
+            top = LocalDawnTopInset.current,
+            bottom = LocalDawnBottomInset.current,
+        ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {

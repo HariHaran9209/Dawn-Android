@@ -113,7 +113,7 @@ fun ChatScreen(
                 TopAppBar(
                     title = {
                         Text(
-                            text = "Assistant",
+                            text = "Dawn Coach",
                             style = MaterialTheme.typography.titleLarge,
                         )
                     },
@@ -134,11 +134,10 @@ fun ChatScreen(
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
+                        containerColor = Color.Transparent,
                         titleContentColor = MaterialTheme.colorScheme.onSurface,
                     ),
                 )
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             }
         },
     ) { innerPadding ->
@@ -200,8 +199,6 @@ fun ChatScreen(
                 }
             }
 
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-
             ChatInputBar(
                 value = inputText,
                 onValueChange = { inputText = it },
@@ -247,8 +244,9 @@ private fun AssistantMessageBubble(message: Message) {
         horizontalArrangement = Arrangement.Start,
     ) {
         Surface(
-            color = MaterialTheme.colorScheme.surfaceVariant,
-            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = Color(0x14FFFFFF),
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x1FFFFFFF)),
             shape = RoundedCornerShape(
                 topStart = 18.dp,
                 topEnd = 18.dp,
@@ -398,13 +396,17 @@ private fun ChatInputBar(
     onSend: () -> Unit,
 ) {
     Surface(
-        color = MaterialTheme.colorScheme.surface,
-        modifier = Modifier.fillMaxWidth(),
+        color = Color(0xCC12151E),
+        shape = RoundedCornerShape(999.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x2EFFFFFF)),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
+                .padding(start = 8.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.Bottom,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -412,7 +414,7 @@ private fun ChatInputBar(
                 value = value,
                 onValueChange = onValueChange,
                 modifier = Modifier.weight(1f),
-                placeholder = { Text("Message Assistant") },
+                placeholder = { Text("Message Dawn Coach") },
                 maxLines = 5,
                 shape = RoundedCornerShape(24.dp),
                 keyboardOptions = KeyboardOptions(
@@ -423,9 +425,9 @@ private fun ChatInputBar(
                     onSend = { onSend() },
                 ),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
+                    focusedContainerColor = Color.Transparent,
+                    unfocusedContainerColor = Color.Transparent,
+                    focusedBorderColor = Color.Transparent,
                     unfocusedBorderColor = Color.Transparent,
                 ),
             )
@@ -434,8 +436,8 @@ private fun ChatInputBar(
                 onClick = onSend,
                 enabled = value.isNotBlank() && !isLoading,
                 modifier = Modifier
-                    .padding(bottom = 4.dp)
-                    .size(48.dp),
+                    .padding(bottom = 6.dp, end = 2.dp)
+                    .size(42.dp),
                 colors = IconButtonDefaults.filledIconButtonColors(
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary,

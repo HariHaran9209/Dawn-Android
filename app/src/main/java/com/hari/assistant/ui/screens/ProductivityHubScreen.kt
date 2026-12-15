@@ -89,10 +89,14 @@ import com.hari.assistant.model.TimeCategory
 import com.hari.assistant.model.TodoCategory
 import com.hari.assistant.ui.FollowUpUiState
 import com.hari.assistant.ui.HubSubTab
+import com.hari.assistant.ui.components.GlassSegmentedTabs
+import com.hari.assistant.ui.components.LocalDawnBottomInset
+import com.hari.assistant.ui.components.LocalDawnTopInset
 import com.hari.assistant.ui.components.SectionCard
 import com.hari.assistant.ui.components.SectionHeader
 import com.hari.assistant.ui.components.StatusPill
 import com.hari.assistant.ui.components.formatMinutesReadable
+import com.hari.assistant.ui.theme.DawnGlassColors
 import com.mikepenz.markdown.m3.Markdown
 import com.mikepenz.markdown.m3.markdownColor
 import com.mikepenz.markdown.m3.markdownTypography
@@ -136,19 +140,12 @@ fun ProductivityHubScreen(
     onDeleteJournalEntry: (String) -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
-        PrimaryScrollableTabRow(
-            selectedTabIndex = uiState.hubSubTab.ordinal,
-            containerColor = MaterialTheme.colorScheme.surface,
-            edgePadding = 12.dp,
-        ) {
-            HubSubTab.entries.forEach { tab ->
-                Tab(
-                    selected = uiState.hubSubTab == tab,
-                    onClick = { onSelectSubTab(tab) },
-                    text = { Text(tab.label) },
-                )
-            }
-        }
+        Spacer(modifier = Modifier.height(LocalDawnTopInset.current))
+        GlassSegmentedTabs(
+            labels = HubSubTab.entries.map { it.label },
+            selectedIndex = uiState.hubSubTab.ordinal,
+            onSelect = { idx -> onSelectSubTab(HubSubTab.entries[idx]) },
+        )
 
         when (uiState.hubSubTab) {
             HubSubTab.TODOS -> TodosAndLocationTab(
@@ -231,7 +228,12 @@ private fun TodosAndLocationTab(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(
+            start = 16.dp,
+            end = 16.dp,
+            top = 10.dp,
+            bottom = LocalDawnBottomInset.current,
+        ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
@@ -364,8 +366,8 @@ private fun TodosAndLocationTab(
                                                     zone.location == TaskLocation.BUS -> "Auto Time/Speed"
                                                     else -> "Not Set"
                                                 },
-                                                containerColor = if (zone.isConfigured) Color(0xFF133329) else Color(0xFF3E301B),
-                                                contentColor = if (zone.isConfigured) Color(0xFF6CE5B1) else Color(0xFFFFB86C),
+                                                containerColor = if (zone.isConfigured) DawnGlassColors.MintGlass else DawnGlassColors.AmberGlass,
+                                                contentColor = if (zone.isConfigured) DawnGlassColors.Mint else DawnGlassColors.Amber,
                                             )
                                         }
                                         Text(
@@ -542,22 +544,26 @@ private fun TodosAndLocationTab(
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             StatusPill(
                                 text = todo.location.label,
-                                containerColor = if (matchesActiveZone) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                                containerColor = if (matchesActiveZone) DawnGlassColors.ActivePillFill else Color(0x12FFFFFF),
                                 contentColor = MaterialTheme.colorScheme.onSurface,
                             )
                             StatusPill(
                                 text = todo.category.label,
-                                containerColor = Color(0xFF4B2848),
-                                contentColor = Color(0xFFF3B8F0),
+                                containerColor = DawnGlassColors.PurpleGlass,
+                                contentColor = DawnGlassColors.Purple,
                             )
                             StatusPill(
                                 text = todo.priority.label,
                                 containerColor = when (todo.priority) {
-                                    TaskPriority.HIGH -> MaterialTheme.colorScheme.errorContainer
-                                    TaskPriority.MEDIUM -> Color(0xFF3E301B)
-                                    TaskPriority.LOW -> MaterialTheme.colorScheme.surfaceVariant
+                                    TaskPriority.HIGH -> DawnGlassColors.CoralGlass
+                                    TaskPriority.MEDIUM -> DawnGlassColors.AmberGlass
+                                    TaskPriority.LOW -> Color(0x12FFFFFF)
                                 },
-                                contentColor = MaterialTheme.colorScheme.onSurface,
+                                contentColor = when (todo.priority) {
+                                    TaskPriority.HIGH -> DawnGlassColors.Coral
+                                    TaskPriority.MEDIUM -> DawnGlassColors.Amber
+                                    TaskPriority.LOW -> DawnGlassColors.TextMuted
+                                },
                             )
                             if (subj != null) {
                                 StatusPill(
@@ -656,7 +662,12 @@ private fun TimeManagementTab(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(
+            start = 16.dp,
+            end = 16.dp,
+            top = 10.dp,
+            bottom = LocalDawnBottomInset.current,
+        ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
@@ -829,7 +840,12 @@ private fun SyllabusTrackerTab(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(
+            start = 16.dp,
+            end = 16.dp,
+            top = 10.dp,
+            bottom = LocalDawnBottomInset.current,
+        ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
@@ -1049,7 +1065,12 @@ private fun SharedNotesTab(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(
+            start = 16.dp,
+            end = 16.dp,
+            top = 10.dp,
+            bottom = LocalDawnBottomInset.current,
+        ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
@@ -1175,8 +1196,8 @@ private fun SharedNotesTab(
                         }
                         StatusPill(
                             text = note.syncStatus.label,
-                            containerColor = if (note.syncStatus == NoteSyncStatus.SYNCED) Color(0xFF133329) else Color(0xFF3E301B),
-                            contentColor = if (note.syncStatus == NoteSyncStatus.SYNCED) Color(0xFF6CE5B1) else Color(0xFFFFB86C),
+                            containerColor = if (note.syncStatus == NoteSyncStatus.SYNCED) DawnGlassColors.MintGlass else DawnGlassColors.AmberGlass,
+                            contentColor = if (note.syncStatus == NoteSyncStatus.SYNCED) DawnGlassColors.Mint else DawnGlassColors.Amber,
                         )
                     }
 
@@ -1258,7 +1279,12 @@ private fun JournalDiaryTab(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(
+            start = 16.dp,
+            end = 16.dp,
+            top = 10.dp,
+            bottom = LocalDawnBottomInset.current,
+        ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
