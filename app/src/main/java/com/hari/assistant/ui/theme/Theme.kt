@@ -7,76 +7,80 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 object DawnGlassColors {
-    val Canvas = Color(0xFF050608)
-    val GlassFillTop = Color(0x18FFFFFF)
+    val Canvas = Color(0xFF050506)
+    val GlassFillTop = Color(0x19FFFFFF)
     val GlassFillBottom = Color(0x08FFFFFF)
-    val GlassElevatedTop = Color(0x21FFFFFF)
-    val GlassElevatedBottom = Color(0x0BFFFFFF)
-    val ChromeFillTop = Color(0xD4141720)
-    val ChromeFillBottom = Color(0xC4090B10)
-    val BorderTop = Color(0x40FFFFFF)
+    val GlassElevatedTop = Color(0x24FFFFFF)
+    val GlassElevatedBottom = Color(0x0CFFFFFF)
+    val ChromeFillTop = Color(0xD4141518)
+    val ChromeFillBottom = Color(0xC4090A0C)
+    val BorderTop = Color(0x42FFFFFF)
     val BorderMid = Color(0x12FFFFFF)
-    val BorderBottom = Color(0x24FFFFFF)
-    val ActivePillFill = Color(0x26FFFFFF)
-    val ActivePillBorder = Color(0x47FFFFFF)
+    val BorderBottom = Color(0x26FFFFFF)
+    val ActivePillFill = Color(0x28FFFFFF)
+    val ActivePillBorder = Color(0x4DFFFFFF)
 
-    val TextPrimary = Color(0xFFF5F7FA)
-    val TextMuted = Color(0x99E8EEF8)
+    val TextPrimary = Color(0xFFF7F8FA)
+    val TextMuted = Color(0x99EBEFF5)
 
-    val Mint = Color(0xFF7EF0BF)
-    val MintGlass = Color(0x1C7EF0BF)
-    val MintBorder = Color(0x3D7EF0BF)
+    // Monochrome frosted glass tokens (no saturated accent blocks)
+    val GlassNeutral = Color(0x16FFFFFF)
+    val GlassNeutralBorder = Color(0x2EFFFFFF)
 
-    val Amber = Color(0xFFFFC478)
-    val AmberGlass = Color(0x1CFFC478)
-    val AmberBorder = Color(0x3DFFC478)
+    val Mint = Color(0xFFFFFFFF)
+    val MintGlass = Color(0x18FFFFFF)
+    val MintBorder = Color(0x36FFFFFF)
 
-    val Coral = Color(0xFFFF8CA0)
-    val CoralGlass = Color(0x1EFF8CA0)
-    val CoralBorder = Color(0x42FF8CA0)
+    val Amber = Color(0xFFE5E8EE)
+    val AmberGlass = Color(0x16FFFFFF)
+    val AmberBorder = Color(0x2EFFFFFF)
 
-    val Purple = Color(0xFFD8A7E8)
-    val PurpleGlass = Color(0x1CD8A7E8)
-    val PurpleBorder = Color(0x3DD8A7E8)
+    val Coral = Color(0xFFFFB8C4)
+    val CoralGlass = Color(0x18FFFFFF)
+    val CoralBorder = Color(0x36FFFFFF)
 
-    val IceBlue = Color(0xFF9EC5FF)
-    val IceBlueGlass = Color(0x1C9EC5FF)
-    val IceBlueBorder = Color(0x3D9EC5FF)
+    val Purple = Color(0xFFEBEEF5)
+    val PurpleGlass = Color(0x18FFFFFF)
+    val PurpleBorder = Color(0x36FFFFFF)
+
+    val IceBlue = Color(0xFFF0F3F8)
+    val IceBlueGlass = Color(0x16FFFFFF)
+    val IceBlueBorder = Color(0x30FFFFFF)
 }
 
 private val DarkColorScheme = darkColorScheme(
     primary = Color(0xFFFFFFFF),
-    onPrimary = Color(0xFF07090D),
+    onPrimary = Color(0xFF07080A),
     primaryContainer = Color(0x26FFFFFF),
     onPrimaryContainer = Color(0xFFFFFFFF),
-    secondary = Color(0xFFD6DCE8),
-    onSecondary = Color(0xFF10131A),
-    secondaryContainer = Color(0x22FFFFFF),
+    secondary = Color(0xFFDADDE3),
+    onSecondary = Color(0xFF101114),
+    secondaryContainer = Color(0x24FFFFFF),
     onSecondaryContainer = Color(0xFFFFFFFF),
     background = DawnGlassColors.Canvas,
     onBackground = DawnGlassColors.TextPrimary,
-    surface = Color(0xFF0D1017),
+    surface = Color(0xFF0B0C0F),
     onSurface = DawnGlassColors.TextPrimary,
-    surfaceVariant = Color(0xFF161A24),
-    onSurfaceVariant = Color(0xB8E8EEF8),
-    surfaceContainerHigh = Color(0xFF171B26),
-    outline = Color(0x29FFFFFF),
-    outlineVariant = Color(0x17FFFFFF),
+    surfaceVariant = Color(0xFF141519),
+    onSurfaceVariant = Color(0xB8EBEFF5),
+    surfaceContainerHigh = Color(0xFF16171C),
+    outline = Color(0x2BFFFFFF),
+    outlineVariant = Color(0x18FFFFFF),
     error = DawnGlassColors.Coral,
-    onError = Color(0xFF28070D),
+    onError = Color(0xFF1E0A0E),
     errorContainer = DawnGlassColors.CoralGlass,
-    onErrorContainer = Color(0xFFFFD9E0),
+    onErrorContainer = Color(0xFFFFE5EA),
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Color(0xFF1B5AC6),
+    primary = Color(0xFF111216),
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFD8E2FF),
-    onPrimaryContainer = Color(0xFF001A41),
+    primaryContainer = Color(0xFFE4E6EB),
+    onPrimaryContainer = Color(0xFF0B0C0F),
     background = Color(0xFFF8F9FC),
-    onBackground = Color(0xFF1A1C20),
+    onBackground = Color(0xFF14161A),
     surface = Color(0xFFF8F9FC),
-    onSurface = Color(0xFF1A1C20),
+    onSurface = Color(0xFF14161A),
     surfaceVariant = Color(0xFFE6E9F0),
     onSurfaceVariant = Color(0xFF2A2E37),
 )

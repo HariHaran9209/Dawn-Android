@@ -89,6 +89,7 @@ import com.hari.assistant.model.TimeCategory
 import com.hari.assistant.model.TodoCategory
 import com.hari.assistant.ui.FollowUpUiState
 import com.hari.assistant.ui.HubSubTab
+import com.hari.assistant.ui.components.GlassDialog
 import com.hari.assistant.ui.components.GlassSegmentedTabs
 import com.hari.assistant.ui.components.LocalDawnBottomInset
 import com.hari.assistant.ui.components.LocalDawnTopInset
@@ -263,7 +264,7 @@ private fun TodosAndLocationTab(
                     Text(
                         text = "Latest GPS (${gps.source}): ${"%.5f".format(gps.latitude)}, ${"%.5f".format(gps.longitude)}$speedText",
                         style = MaterialTheme.typography.labelSmall,
-                        color = Color(0xFF6CE5B1),
+                        color = Color.White,
                     )
                 }
 
@@ -523,7 +524,7 @@ private fun TodosAndLocationTab(
                     Icon(
                         imageVector = if (todo.isCompleted) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
                         contentDescription = null,
-                        tint = if (todo.isCompleted) Color(0xFF6CE5B1) else MaterialTheme.colorScheme.primary,
+                        tint = if (todo.isCompleted) DawnGlassColors.TextMuted else Color.White,
                     )
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(
@@ -872,8 +873,8 @@ private fun SyllabusTrackerTab(
                         .fillMaxWidth()
                         .height(8.dp)
                         .clip(RoundedCornerShape(999.dp)),
-                    color = if (isCollegeTracker) Color(0xFFA8C7FA) else Color(0xFF6CE5B1),
-                    trackColor = MaterialTheme.colorScheme.surface,
+                    color = Color.White,
+                    trackColor = Color(0x1CFFFFFF),
                 )
             }
         }
@@ -1364,7 +1365,7 @@ private fun JournalDiaryTab(
                         Text(
                             text = "Win: ${entry.highlights}",
                             style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
-                            color = Color(0xFF6CE5B1),
+                            color = Color.White,
                         )
                     }
                     if (entry.body.isNotBlank()) {
@@ -1419,7 +1420,7 @@ private fun AddTodoDialog(
     var priority by remember { mutableStateOf(TaskPriority.MEDIUM) }
     var subjectId by remember { mutableStateOf<String?>(null) }
 
-    AlertDialog(
+    GlassDialog(
         onDismissRequest = onDismiss,
         title = { Text("New Location-Aware To-Do") },
         text = {
@@ -1504,7 +1505,7 @@ private fun AddManualTimeDialog(
     var minsText by remember { mutableStateOf("450") }
     val mins = minsText.toIntOrNull() ?: 0
 
-    AlertDialog(
+    GlassDialog(
         onDismissRequest = onDismiss,
         title = { Text("Log Time Manually") },
         text = {
@@ -1543,7 +1544,7 @@ private fun AddSyllabusTopicDialog(
     var tag by remember { mutableStateOf("") }
     var minsText by remember { mutableStateOf("45") }
 
-    AlertDialog(
+    GlassDialog(
         onDismissRequest = onDismiss,
         title = { Text("Add Concept") },
         text = {
@@ -1576,7 +1577,7 @@ private fun SharedNoteEditorDialog(
     var tag by remember { mutableStateOf(existing?.subjectTag ?: "General") }
     var isPinned by remember { mutableStateOf(existing?.isPinned ?: false) }
 
-    AlertDialog(
+    GlassDialog(
         onDismissRequest = onDismiss,
         title = { Text(if (existing == null) "New Shared Note" else "Edit Shared Note") },
         text = {
@@ -1627,7 +1628,7 @@ private fun JournalEditorDialog(
     var focus by remember { mutableStateOf(existing?.tomorrowFocus ?: "") }
     var body by remember { mutableStateOf(existing?.body ?: "") }
 
-    AlertDialog(
+    GlassDialog(
         onDismissRequest = onDismiss,
         title = { Text(if (existing == null) "Write Journal Entry" else "Edit Journal Entry") },
         text = {

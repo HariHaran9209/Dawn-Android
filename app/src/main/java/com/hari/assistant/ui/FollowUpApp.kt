@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -57,6 +58,10 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -310,7 +315,7 @@ fun FollowUpApp(
             ) { snackbarData ->
                 Snackbar(
                     shape = RoundedCornerShape(999.dp),
-                    containerColor = Color(0xDF161A24),
+                    containerColor = Color(0xE0131418),
                     contentColor = Color.White,
                 ) {
                     Text(
@@ -349,7 +354,7 @@ fun FollowUpApp(
         ModalBottomSheet(
             onDismissRequest = viewModel::closeCoachSheet,
             sheetState = sheetState,
-            containerColor = Color(0xFF0A0C12),
+            containerColor = Color(0xFF090A0D),
         ) {
             Box(modifier = Modifier.fillMaxSize()) {
                 ChatScreen(
@@ -404,7 +409,7 @@ private fun FloatingLiquidTopBar(
             StatusPill(text = dayText)
             StatusPill(
                 text = locationLabel,
-                dotColor = if (isOnLeave) DawnGlassColors.Amber else DawnGlassColors.Mint,
+                dotColor = if (isOnLeave) Color(0x66FFFFFF) else Color.White,
             )
         }
 
@@ -493,7 +498,8 @@ private fun FloatingLiquidBottomNav(
                 shape = capsuleShape,
             )
             .border(liquidGlassBorder(strong = true), capsuleShape)
-            .padding(6.dp),
+            .padding(6.dp)
+            .selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -521,6 +527,10 @@ private fun FloatingLiquidBottomNav(
                             Modifier
                         },
                     )
+                    .semantics {
+                        this.selected = selected
+                        role = Role.Tab
+                    }
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,

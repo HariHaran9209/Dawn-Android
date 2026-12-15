@@ -78,6 +78,7 @@ import com.hari.assistant.model.SubjectInfo
 import com.hari.assistant.model.TimeCategory
 import com.hari.assistant.ui.FollowUpUiState
 import com.hari.assistant.ui.TimetableSubTab
+import com.hari.assistant.ui.components.GlassDialog
 import com.hari.assistant.ui.components.GlassSegmentedTabs
 import com.hari.assistant.ui.components.LocalDawnBottomInset
 import com.hari.assistant.ui.components.LocalDawnTopInset
@@ -659,11 +660,11 @@ private fun ExamsTimetableContent(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Icon(Icons.Outlined.Timer, contentDescription = null, tint = Color(0xFFFFB86C))
+                        Icon(Icons.Outlined.Timer, contentDescription = null, tint = Color.White)
                         Text(
                             text = "TIMER TILL NEXT EXAM",
                             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                            color = Color(0xFFFFB86C),
+                            color = DawnGlassColors.TextMuted,
                         )
                     }
 
@@ -858,7 +859,7 @@ private fun ExamsTimetableContent(
                             Text(
                                 text = "Countdown: ${DayOrderEngine.formatDurationHms(secs)}",
                                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                                color = Color(0xFFFFB86C),
+                                color = Color.White,
                             )
                         }
                     }
@@ -968,7 +969,7 @@ private fun ExamOcrAndBulkDialog(
         }
     }
 
-    AlertDialog(
+    GlassDialog(
         onDismissRequest = onDismiss,
         title = { Text("OCR & Bulk Exam Timetable") },
         text = {
@@ -1057,8 +1058,9 @@ private fun ExamOcrAndBulkDialog(
 
                 drafts.forEachIndexed { idx, row ->
                     Surface(
-                        color = MaterialTheme.colorScheme.surfaceVariant,
-                        shape = RoundedCornerShape(12.dp),
+                        color = Color(0x12FFFFFF),
+                        shape = RoundedCornerShape(16.dp),
+                        border = BorderStroke(1.dp, Color(0x22FFFFFF)),
                     ) {
                         Column(
                             modifier = Modifier.padding(10.dp),
@@ -1204,7 +1206,7 @@ private fun AddRoutineDialog(
     var locationHint by remember { mutableStateOf("Home") }
     var selectedCategory by remember { mutableStateOf(TimeCategory.STUDY) }
 
-    AlertDialog(
+    GlassDialog(
         onDismissRequest = onDismiss,
         title = { Text("Add Routine Block") },
         text = {
@@ -1263,7 +1265,7 @@ private fun AddPeriodDialog(
     var startTime by remember { mutableStateOf("15:40") }
     var endTime by remember { mutableStateOf("16:30") }
 
-    AlertDialog(
+    GlassDialog(
         onDismissRequest = onDismiss,
         title = { Text("Add Period to Day $dayOrder") },
         text = {
@@ -1311,7 +1313,7 @@ private fun AddExamDialog(
     var endTime by remember { mutableStateOf("11:00") }
     var pausesCycle by remember { mutableStateOf(true) }
 
-    AlertDialog(
+    GlassDialog(
         onDismissRequest = onDismiss,
         title = { Text("Add Exam") },
         text = {

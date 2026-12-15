@@ -70,6 +70,7 @@ import com.hari.assistant.model.ExamGapMode
 import com.hari.assistant.model.LeaveType
 import com.hari.assistant.ui.AttendanceSubTab
 import com.hari.assistant.ui.FollowUpUiState
+import com.hari.assistant.ui.components.GlassDialog
 import com.hari.assistant.ui.components.GlassSegmentedTabs
 import com.hari.assistant.ui.components.LocalDawnBottomInset
 import com.hari.assistant.ui.components.LocalDawnTopInset
@@ -156,7 +157,7 @@ private fun AttendanceTrackerContent(
                     Text(
                         text = "${"%.1f".format(summary.overallPercent)}%",
                         style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold),
-                        color = Color(0xFF6CE5B1),
+                        color = Color.White,
                     )
                     Text(
                         text = "Manual mode (defaults to 100%). Enter your official % in Settings whenever released.",
@@ -171,8 +172,8 @@ private fun AttendanceTrackerContent(
                         .fillMaxWidth()
                         .height(8.dp)
                         .clip(RoundedCornerShape(999.dp)),
-                    color = Color(0xFF6CE5B1),
-                    trackColor = MaterialTheme.colorScheme.surface,
+                    color = Color.White,
+                    trackColor = Color(0x1CFFFFFF),
                 )
 
                 Row(
@@ -208,21 +209,21 @@ private fun AttendanceTrackerContent(
                     title = "1. College Leave (Rotates Day Cycle)",
                     subtitle = "Declared holiday / college off — rotates the Day-Order cycle & pauses GPS.",
                     icon = Icons.Outlined.EventBusy,
-                    accent = Color(0xFF7AA7FF),
+                    accent = Color.White,
                     onClick = { activeLeaveDialog = LeaveType.COLLEGE_LEAVE },
                 )
                 LeaveOptionRow(
                     title = "2. Personal Leave (Past & Present)",
                     subtitle = "Log today or a past absence — pauses location tracking.",
                     icon = Icons.Outlined.WarningAmber,
-                    accent = Color(0xFFFF7A90),
+                    accent = Color.White,
                     onClick = { activeLeaveDialog = LeaveType.UNANNOUNCED_LEAVE },
                 )
                 LeaveOptionRow(
                     title = "3. Upcoming Leave (In Prior)",
                     subtitle = "Schedule a future leave in advance.",
                     icon = Icons.AutoMirrored.Outlined.ScheduleSend,
-                    accent = Color(0xFFFFB86C),
+                    accent = Color.White,
                     onClick = { activeLeaveDialog = LeaveType.UPCOMING_LEAVE },
                 )
             }
@@ -701,7 +702,7 @@ private fun CalendarNoteDialog(
     var category by remember { mutableStateOf(existing?.category ?: CalendarEventCategory.PERSONAL) }
     var hasReminder by remember { mutableStateOf(existing?.hasReminder ?: true) }
 
-    AlertDialog(
+    GlassDialog(
         onDismissRequest = onDismiss,
         title = { Text(if (existing == null) "Mark Day & Add Note" else "Edit Calendar Note") },
         text = {
@@ -795,7 +796,7 @@ private fun QuickLeaveDialog(
         LeaveType.UPCOMING_LEAVE -> parsedDate.isAfter(today)
     }
 
-    AlertDialog(
+    GlassDialog(
         onDismissRequest = onDismiss,
         title = { Text(leaveType.title) },
         text = {

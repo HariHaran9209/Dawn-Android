@@ -15,9 +15,11 @@ import com.hari.assistant.R
 import com.hari.assistant.data.FollowUpRepository
 import com.hari.assistant.domain.DayOrderEngine
 import com.hari.assistant.domain.DayScheduleStatus
+import com.hari.assistant.model.TaskLocation
 import com.hari.assistant.model.TimeCategory
 import com.hari.assistant.model.WIDGET_ACTIVITY_OPTIONS
 import java.time.LocalDateTime
+import java.time.LocalTime
 import java.time.ZoneId
 
 class ClassWidgetProvider : AppWidgetProvider() {
@@ -87,6 +89,7 @@ class ClassWidgetProvider : AppWidgetProvider() {
             val data = FollowUpRepository(context).load()
             val now = LocalDateTime.now()
             val status = DayOrderEngine.resolveClassStatusNow(data, now)
+            val subjectMap = data.subjects.associateBy { it.id }
 
             val dayBadge = when (status.todaySchedule.status) {
                 DayScheduleStatus.ACTIVE -> "DAY ${status.todaySchedule.dayOrder}"
@@ -119,6 +122,44 @@ class ClassWidgetProvider : AppWidgetProvider() {
             val activeOpt = WIDGET_ACTIVITY_OPTIONS.firstOrNull { it.category == data.currentWidgetActivity }
                 ?: WIDGET_ACTIVITY_OPTIONS[1]
 
+            // Gather upcoming slots for the 4x4 schedule panel (excluding current and immediate next)
+            val nowTime = now.toLocalTime()
+            val upcomingToday = if (status.todaySchedule.status == DayScheduleStatus.ACTIVE) {
+                status.todaySchedule.periods
+                    .filter { period ->
+                        runCatching { LocalTime.parse(period.startTime).isAfter(nowTime) }.getOrDefault(false)
+                    }
+                    .drop(if (status.nextClass?.date == now.toLocalDate()) 1 else 0)
+                    .take(3)
+                    .map { period ->
+                        val name = subjectMap[period.subjectId]?.name ?: period.subjectId
+                        "${period.startTime}–${period.endTime}  •  $name"
+                    }
+            } else {
+                emptyList()
+            }
+
+            val pendingZoneTasks = data.todos.count {
+                !it.isCompleted && (it.location == data.activeLocation || it.location == TaskLocation.ANYWHERE)
+            }
+            val tasksLabel = "${data.activeLocation.label} • $pendingZoneTasks task${if (pendingZoneTasks == 1) "" else "s"}"
+
+            val nextExam = DayOrderEngine.resolveNextExam(data, now)
+            val examLabel = if (nextExam != null) {
+                val subjShort = nextExam.exam.customSubjectName.ifBlank {
+                    nextExam.subject?.shortName ?: nextExam.exam.subjectId
+                }
+                val daysLeft = nextExam.remainingSeconds / 86400L
+                val whenText = when {
+                    nextExam.isOngoing -> "Now"
+                    daysLeft > 0 -> "in ${daysLeft}d"
+                    else -> "Today"
+                }
+                "${nextExam.exam.examType.label} $subjShort $whenText"
+            } else {
+                "No upcoming exams"
+            }
+
             for (widgetId in appWidgetIds) {
                 val views = RemoteViews(context.packageName, R.layout.widget_class_status)
                 views.setOnClickPendingIntent(R.id.widget_root, openPendingIntent)
@@ -127,11 +168,11 @@ class ClassWidgetProvider : AppWidgetProvider() {
 
                 val current = status.currentClass
                 if (current != null) {
-                    views.setTextViewText(R.id.widget_status_label, "Current class • Tap for Day ${current.dayOrder}")
+                    views.setTextViewText(R.id.widget_status_label, "Current class • Day ${current.dayOrder}")
                     views.setTextViewText(R.id.widget_current_title, current.subject.name)
                     views.setTextViewText(
                         R.id.widget_current_meta,
-                        "${current.period.startTime}–${current.period.endTime}",
+                        "${current.period.startTime}–${current.period.endTime} • Period ${current.period.periodNumber}",
                     )
                     views.setViewVisibility(R.id.widget_activity_bar, View.GONE)
                     views.setViewVisibility(R.id.widget_timer_chronometer, View.VISIBLE)
@@ -143,29 +184,32 @@ class ClassWidgetProvider : AppWidgetProvider() {
                     views.setTextViewText(R.id.widget_status_label, status.statusHeadline)
                     views.setTextViewText(
                         R.id.widget_current_title,
-                        "${activeOpt.emoji} Currently: ${activeOpt.label}",
+                        "${activeOpt.emoji} ${activeOpt.label}",
                     )
                     views.setTextViewText(
                         R.id.widget_current_meta,
                         status.statusSubtext,
                     )
                     views.setViewVisibility(R.id.widget_activity_bar, View.VISIBLE)
-                    views.setOnClickPendingIntent(
-                        R.id.widget_act_sleep,
-                        activityPendingIntent(context, 201, TimeCategory.SLEEP),
+
+                    val activityButtons = listOf(
+                        Triple(R.id.widget_act_sleep, 201, TimeCategory.SLEEP),
+                        Triple(R.id.widget_act_study, 202, TimeCategory.STUDY),
+                        Triple(R.id.widget_act_code, 203, TimeCategory.PROJECT),
+                        Triple(R.id.widget_act_break, 204, TimeCategory.LEISURE),
                     )
-                    views.setOnClickPendingIntent(
-                        R.id.widget_act_study,
-                        activityPendingIntent(context, 202, TimeCategory.STUDY),
-                    )
-                    views.setOnClickPendingIntent(
-                        R.id.widget_act_code,
-                        activityPendingIntent(context, 203, TimeCategory.PROJECT),
-                    )
-                    views.setOnClickPendingIntent(
-                        R.id.widget_act_break,
-                        activityPendingIntent(context, 204, TimeCategory.LEISURE),
-                    )
+                    activityButtons.forEach { (viewId, reqCode, cat) ->
+                        views.setOnClickPendingIntent(viewId, activityPendingIntent(context, reqCode, cat))
+                        views.setInt(
+                            viewId,
+                            "setBackgroundResource",
+                            if (data.currentWidgetActivity == cat) {
+                                R.drawable.widget_pill_active_bg
+                            } else {
+                                R.drawable.widget_pill_bg
+                            },
+                        )
+                    }
 
                     if (status.nextClass != null &&
                         status.nextClass.date == now.toLocalDate() &&
@@ -188,11 +232,33 @@ class ClassWidgetProvider : AppWidgetProvider() {
                     } else {
                         "${next.date.dayOfWeek.name.take(3)} D${next.dayOrder} • "
                     }
-                    "$dayPrefix${next.subject.shortName} • ${next.period.startTime}"
+                    "$dayPrefix${next.subject.name} • ${next.period.startTime}–${next.period.endTime}"
                 } else {
                     "No upcoming classes scheduled"
                 }
                 views.setTextViewText(R.id.widget_next_class, nextText)
+                views.setTextViewText(
+                    R.id.widget_schedule_hint,
+                    if (next?.date == now.toLocalDate()) "Today" else "Next Day",
+                )
+
+                val slotViewIds = listOf(
+                    R.id.widget_upcoming_slot_1,
+                    R.id.widget_upcoming_slot_2,
+                    R.id.widget_upcoming_slot_3,
+                )
+                slotViewIds.forEachIndexed { idx, viewId ->
+                    val slotLine = upcomingToday.getOrNull(idx)
+                    if (slotLine != null) {
+                        views.setViewVisibility(viewId, View.VISIBLE)
+                        views.setTextViewText(viewId, slotLine)
+                    } else {
+                        views.setViewVisibility(viewId, View.GONE)
+                    }
+                }
+
+                views.setTextViewText(R.id.widget_footer_tasks, tasksLabel)
+                views.setTextViewText(R.id.widget_footer_exam, examLabel)
 
                 appWidgetManager.updateAppWidget(widgetId, views)
             }

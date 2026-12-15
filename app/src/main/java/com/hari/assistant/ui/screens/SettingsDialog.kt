@@ -1,5 +1,6 @@
 package com.hari.assistant.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -41,6 +42,7 @@ import com.hari.assistant.model.ExamGapDay
 import com.hari.assistant.model.ExamGapMode
 import com.hari.assistant.model.FollowUpAppData
 import com.hari.assistant.ui.FollowUpUiState
+import com.hari.assistant.ui.components.GlassDialog
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -79,7 +81,7 @@ fun SettingsDialog(
     var newUnitTitle by remember { mutableStateOf("") }
     var newConceptsText by remember { mutableStateOf("") }
 
-    AlertDialog(
+    GlassDialog(
         onDismissRequest = onDismiss,
         title = { Text("Settings & Edit Controls") },
         text = {
@@ -113,8 +115,9 @@ fun SettingsDialog(
                         } else {
                             gapList.forEach { gap ->
                                 Surface(
-                                    color = MaterialTheme.colorScheme.surfaceVariant,
-                                    shape = RoundedCornerShape(12.dp),
+                                    color = androidx.compose.ui.graphics.Color(0x12FFFFFF),
+                                    shape = RoundedCornerShape(16.dp),
+                                    border = BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0x22FFFFFF)),
                                 ) {
                                     Column(
                                         modifier = Modifier.padding(10.dp),

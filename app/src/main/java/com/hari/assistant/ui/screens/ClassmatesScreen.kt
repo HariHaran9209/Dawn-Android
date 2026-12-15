@@ -55,6 +55,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.hari.assistant.model.Classmate
 import com.hari.assistant.ui.FollowUpUiState
+import com.hari.assistant.ui.components.GlassDialog
 import com.hari.assistant.ui.components.LocalDawnBottomInset
 import com.hari.assistant.ui.components.LocalDawnTopInset
 import com.hari.assistant.ui.components.SectionHeader
@@ -360,7 +361,7 @@ private fun AddContactDialog(
     var strengths by remember { mutableStateOf("") }
     var notes by remember { mutableStateOf("") }
 
-    AlertDialog(
+    GlassDialog(
         onDismissRequest = onDismiss,
         title = { Text("Add Contact") },
         text = {

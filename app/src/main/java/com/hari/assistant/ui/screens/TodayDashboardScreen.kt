@@ -253,7 +253,7 @@ fun TodayDashboardScreen(
                             Text(
                                 text = classNow.statusHeadline,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = Color(0xFF6CE5B1),
+                                color = DawnGlassColors.TextMuted,
                             )
                             Text(
                                 text = "${activeOpt.emoji} Currently: ${activeOpt.label}",
@@ -668,7 +668,7 @@ fun TodayDashboardScreen(
                     title = "Attendance",
                     value = "${"%.0f".format(attendance.overallPercent)}%",
                     subtext = "Manual entry (Settings)",
-                    accent = Color(0xFF6CE5B1),
+                    accent = Color.White,
                 )
                 MetricTile(
                     modifier = Modifier
@@ -682,7 +682,7 @@ fun TodayDashboardScreen(
                         val label = it.exam.customSubjectName.ifBlank { it.subject?.shortName ?: "" }
                         "${it.exam.examType.label} • $label"
                     } ?: "All clear",
-                    accent = Color(0xFFFFB86C),
+                    accent = Color.White,
                 )
             }
         }
@@ -699,7 +699,7 @@ fun TodayDashboardScreen(
                     title = "Syllabus",
                     value = "$personalPct%",
                     subtext = "Personal $personalPct% • College $collegePct%",
-                    accent = Color(0xFFA8C7FA),
+                    accent = Color.White,
                 )
                 MetricTile(
                     modifier = Modifier
@@ -708,7 +708,7 @@ fun TodayDashboardScreen(
                     title = "Tracked Today",
                     value = formatMinutesReadable(sleepMinutesToday + studyMinutesToday),
                     subtext = "Sleep ${formatMinutesReadable(sleepMinutesToday)} • Study ${formatMinutesReadable(studyMinutesToday)}",
-                    accent = Color(0xFFCE93D8),
+                    accent = Color.White,
                 )
             }
         }
