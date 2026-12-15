@@ -3,9 +3,12 @@ package com.hari.assistant.domain
 import com.hari.assistant.model.ActiveTimerState
 import com.hari.assistant.model.ClassPeriod
 import com.hari.assistant.model.CollegeLeaveCycleRule
+import com.hari.assistant.model.DailyHabit
 import com.hari.assistant.model.DayOrderConfig
 import com.hari.assistant.model.ExamPauseMode
 import com.hari.assistant.model.FollowUpAppData
+import com.hari.assistant.model.FoodHealthTag
+import com.hari.assistant.model.FoodItem
 import com.hari.assistant.model.LocationTimeWindows
 import com.hari.assistant.model.LocationZonePoint
 import com.hari.assistant.model.RoutineBlock
@@ -15,6 +18,7 @@ import com.hari.assistant.model.SyllabusTopic
 import com.hari.assistant.model.SyllabusUnit
 import com.hari.assistant.model.TaskLocation
 import com.hari.assistant.model.TimeCategory
+import com.hari.assistant.model.WorkoutExercise
 import java.time.LocalDate
 
 object SeedDataFactory {
@@ -548,6 +552,117 @@ object SeedDataFactory {
         ),
     )
 
+    fun createDefaultDailyHabits(): List<DailyHabit> = listOf(
+        DailyHabit(
+            id = "habit_workouts",
+            title = "Workouts",
+            subtitle = "Home workout routine (6 exercises)",
+            location = TaskLocation.HOME,
+            linkedFeature = "WORKOUT",
+        ),
+        DailyHabit(
+            id = "habit_medications",
+            title = "Medications",
+            subtitle = "Daily medications",
+            location = TaskLocation.HOME,
+        ),
+        DailyHabit(
+            id = "habit_nasal_spray",
+            title = "Nasal Spray",
+            subtitle = "Daily nasal spray",
+            location = TaskLocation.HOME,
+        ),
+    )
+
+    fun createDefaultFoodCatalog(): List<FoodItem> = listOf(
+        FoodItem(
+            id = "food_idli_sambar",
+            name = "Idli & Sambar",
+            calories = 240,
+            proteinGrams = 8,
+            servingLabel = "3 pcs + sambar",
+            healthTag = FoodHealthTag.HEALTHY,
+            isCommonlyEaten = true,
+        ),
+        FoodItem(
+            id = "food_rice_meals",
+            name = "Rice, Dal & Curd Meals",
+            calories = 520,
+            proteinGrams = 14,
+            servingLabel = "1 plate",
+            healthTag = FoodHealthTag.HEALTHY,
+            isCommonlyEaten = true,
+        ),
+        FoodItem(
+            id = "food_boiled_eggs",
+            name = "Boiled Eggs",
+            calories = 155,
+            proteinGrams = 13,
+            servingLabel = "2 eggs",
+            healthTag = FoodHealthTag.HEALTHY,
+            isCommonlyEaten = true,
+        ),
+        FoodItem(
+            id = "food_chapati_curry",
+            name = "Chapati & Veg Curry",
+            calories = 340,
+            proteinGrams = 10,
+            servingLabel = "2 pcs + curry",
+            healthTag = FoodHealthTag.HEALTHY,
+            isCommonlyEaten = true,
+        ),
+        FoodItem(
+            id = "food_fast_snack",
+            name = "Fried Snacks / Fast Food",
+            calories = 380,
+            proteinGrams = 4,
+            servingLabel = "1 serving",
+            healthTag = FoodHealthTag.UNHEALTHY,
+            isCommonlyEaten = false,
+        ),
+    )
+
+    fun createDefaultWorkoutExercises(): List<WorkoutExercise> = listOf(
+        WorkoutExercise(
+            id = "wo_squats",
+            name = "Squats",
+            targetSpec = "12-15 reps",
+            notes = "Controlled depth, chest up",
+        ),
+        WorkoutExercise(
+            id = "wo_reverse_lunges",
+            name = "Reverse lunges",
+            targetSpec = "10 per leg",
+            notes = "Alternate legs steadily",
+        ),
+        WorkoutExercise(
+            id = "wo_glute_bridges",
+            name = "Glute bridges",
+            targetSpec = "15 reps",
+            notes = "Squeeze and pause 1s at the top",
+        ),
+        WorkoutExercise(
+            id = "wo_pushups",
+            name = "Push-ups (knees if needed)",
+            targetSpec = "As many as you can with good form",
+            notes = "Keep core tight and stop before form breaks",
+        ),
+        WorkoutExercise(
+            id = "wo_plank",
+            name = "Plank",
+            targetSpec = "20-40 seconds, adding 5 seconds each week",
+            notes = "Straight line from shoulders to heels",
+            isTimerBased = true,
+            defaultSeconds = 30,
+        ),
+        WorkoutExercise(
+            id = "wo_climbers_crunches",
+            name = "Mountain climbers or bicycle crunches",
+            targetSpec = "20 reps",
+            notes = "Pick either variation",
+        ),
+    )
+
     fun createDefaultData(today: LocalDate = LocalDate.now()): FollowUpAppData {
         val subjects = createPaavaiSubjects()
         val periods = createPaavaiPeriods()
@@ -581,6 +696,11 @@ object SeedDataFactory {
             examGapSchedules = emptyMap(),
             calendarNotes = emptyList(),
             todos = emptyList(),
+            dailyHabits = createDefaultDailyHabits(),
+            foodCatalog = createDefaultFoodCatalog(),
+            foodLogs = emptyList(),
+            workoutExercises = createDefaultWorkoutExercises(),
+            workoutHistoryDates = emptyList(),
             timeLogs = emptyList(),
             activeTimer = ActiveTimerState(),
             currentWidgetActivity = TimeCategory.STUDY,

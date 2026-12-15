@@ -139,10 +139,17 @@ class ClassWidgetProvider : AppWidgetProvider() {
                 emptyList()
             }
 
+            val todayIso = now.toLocalDate().toString()
+            val pendingHabits = data.dailyHabits.count {
+                it.completedDateIso != todayIso &&
+                    (it.location == data.activeLocation || it.location == TaskLocation.ANYWHERE)
+            }
             val pendingZoneTasks = data.todos.count {
                 !it.isCompleted && (it.location == data.activeLocation || it.location == TaskLocation.ANYWHERE)
-            }
+            } + pendingHabits
             val tasksLabel = "${data.activeLocation.label} • $pendingZoneTasks task${if (pendingZoneTasks == 1) "" else "s"}"
+            val doneHabits = data.dailyHabits.count { it.completedDateIso == todayIso }
+            val totalHabits = data.dailyHabits.size
 
             val nextExam = DayOrderEngine.resolveNextExam(data, now)
             val examLabel = if (nextExam != null) {
@@ -180,6 +187,11 @@ class ClassWidgetProvider : AppWidgetProvider() {
                         (status.remainingSecondsInCurrent * 1000L)
                     views.setChronometerCountDown(R.id.widget_timer_chronometer, true)
                     views.setChronometer(R.id.widget_timer_chronometer, baseElapsed, "%s left", true)
+
+                    val classPct = (status.currentProgressFraction * 100f).toInt().coerceIn(0, 100)
+                    views.setTextViewText(R.id.widget_progress_label, "Class progress • Period ${current.period.periodNumber}")
+                    views.setTextViewText(R.id.widget_progress_pct, "$classPct%")
+                    views.setProgressBar(R.id.widget_progress_bar, 100, classPct, false)
                 } else {
                     views.setTextViewText(R.id.widget_status_label, status.statusHeadline)
                     views.setTextViewText(
@@ -223,6 +235,11 @@ class ClassWidgetProvider : AppWidgetProvider() {
                     } else {
                         views.setViewVisibility(R.id.widget_timer_chronometer, View.GONE)
                     }
+
+                    val habitPct = if (totalHabits == 0) 0 else (doneHabits * 100) / totalHabits
+                    views.setTextViewText(R.id.widget_progress_label, "Daily habits • $doneHabits/$totalHabits done")
+                    views.setTextViewText(R.id.widget_progress_pct, "$habitPct%")
+                    views.setProgressBar(R.id.widget_progress_bar, 100, habitPct, false)
                 }
 
                 val next = status.nextClass

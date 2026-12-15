@@ -95,6 +95,9 @@ fun TodayDashboardScreen(
     onTestLocationReminder: () -> Unit,
     onOpenGpsSetup: () -> Unit,
     onToggleTodo: (String) -> Unit,
+    onToggleDailyHabit: (String) -> Unit,
+    onOpenWorkouts: () -> Unit,
+    onOpenFood: () -> Unit,
     onOpenAttendance: (AttendanceSubTab) -> Unit,
     onOpenExams: () -> Unit,
     onOpenSyllabus: () -> Unit,
@@ -111,6 +114,13 @@ fun TodayDashboardScreen(
     val todayLogs = uiState.data.timeLogs.filter { it.dateIso == todayStr }
     val sleepMinutesToday = todayLogs.filter { it.category == TimeCategory.SLEEP }.sumOf { it.durationMinutes }
     val studyMinutesToday = todayLogs.filter { it.category == TimeCategory.STUDY }.sumOf { it.durationMinutes }
+    val todayFoodLogs = uiState.data.foodLogs.filter { it.dateIso == todayStr }
+    val todayCalories = todayFoodLogs.filter { !it.isSkipped }.sumOf { it.calories }
+    val todayHealthyCalories = todayFoodLogs.filter { !it.isSkipped && it.healthTag == com.hari.assistant.model.FoodHealthTag.HEALTHY }.sumOf { it.calories }
+    val todaySkippedMeals = todayFoodLogs.count { it.isSkipped }
+    val workoutDoneCount = uiState.data.workoutExercises.count { it.completedDateIso == todayStr }
+    val workoutTotalCount = uiState.data.workoutExercises.size
+    val habitsDoneCount = uiState.data.dailyHabits.count { it.completedDateIso == todayStr }
 
     val totalTopics = uiState.data.syllabi.sumOf { s -> s.units.sumOf { u -> u.topics.size } }
     val personalDone = uiState.data.syllabi.sumOf { s -> s.units.sumOf { u -> u.topics.count { it.isPersonalCompleted } } }
@@ -603,6 +613,70 @@ fun TodayDashboardScreen(
             }
         }
 
+        // Constant Daily To-Dos (Habits)
+        if (uiState.data.dailyHabits.isNotEmpty()) {
+            item {
+                SectionCard {
+                    SectionHeader(
+                        title = "Constant Daily To-Dos",
+                        subtitle = "$habitsDoneCount / ${uiState.data.dailyHabits.size} completed today • Auto-resets daily",
+                        trailing = {
+                            TextButton(onClick = onOpenGpsSetup) {
+                                Text("Manage →")
+                            }
+                        },
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        uiState.data.dailyHabits.forEach { habit ->
+                            val isDone = habit.completedDateIso == todayStr
+                            Surface(
+                                color = Color(0x12FFFFFF),
+                                shape = RoundedCornerShape(14.dp),
+                                border = BorderStroke(1.dp, Color(0x1FFFFFFF)),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { onToggleDailyHabit(habit.id) },
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = if (isDone) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
+                                        contentDescription = null,
+                                        tint = if (isDone) DawnGlassColors.TextMuted else Color.White,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = habit.title,
+                                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                                            color = if (isDone) DawnGlassColors.TextMuted else Color.White,
+                                        )
+                                        if (habit.subtitle.isNotBlank()) {
+                                            Text(
+                                                text = habit.subtitle,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = DawnGlassColors.TextMuted,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                        }
+                                    }
+                                    if (habit.linkedFeature == "WORKOUT") {
+                                        TextButton(onClick = onOpenWorkouts) {
+                                            Text("Open")
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         // 4. Quick Exam Pause & Today's Leave Actions
         item {
             SectionCard {
@@ -708,6 +782,32 @@ fun TodayDashboardScreen(
                     title = "Tracked Today",
                     value = formatMinutesReadable(sleepMinutesToday + studyMinutesToday),
                     subtext = "Sleep ${formatMinutesReadable(sleepMinutesToday)} • Study ${formatMinutesReadable(studyMinutesToday)}",
+                    accent = Color.White,
+                )
+            }
+        }
+
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                MetricTile(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable(onClick = onOpenFood),
+                    title = "Today's Food",
+                    value = "$todayCalories kcal",
+                    subtext = "Healthy $todayHealthyCalories kcal • $todaySkippedMeals skipped",
+                    accent = Color.White,
+                )
+                MetricTile(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable(onClick = onOpenWorkouts),
+                    title = "Home Workouts",
+                    value = "$workoutDoneCount/$workoutTotalCount",
+                    subtext = if (workoutDoneCount == workoutTotalCount && workoutTotalCount > 0) "Completed today ✓" else "Tap to start routine",
                     accent = Color.White,
                 )
             }

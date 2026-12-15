@@ -76,9 +76,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.hari.assistant.domain.DayOrderEngine
+import com.hari.assistant.model.FoodHealthTag
+import com.hari.assistant.model.FoodItem
 import com.hari.assistant.model.JournalEntry
 import com.hari.assistant.model.JournalMood
 import com.hari.assistant.model.LocationZonePoint
+import com.hari.assistant.model.MealSlot
 import com.hari.assistant.model.NoteDevice
 import com.hari.assistant.model.NoteSyncStatus
 import com.hari.assistant.model.SharedNote
@@ -113,6 +116,19 @@ fun ProductivityHubScreen(
     onAddTodo: (String, String, TaskLocation, TodoCategory, TaskPriority, String?, String?, String?) -> Unit,
     onToggleTodo: (String) -> Unit,
     onDeleteTodo: (String) -> Unit,
+    onToggleDailyHabit: (String) -> Unit,
+    onAddDailyHabit: (String, String, TaskLocation) -> Unit,
+    onDeleteDailyHabit: (String) -> Unit,
+    onAddFoodCatalogItem: (String, Int, Int, String, FoodHealthTag, Boolean) -> Unit,
+    onToggleFoodCommon: (String) -> Unit,
+    onDeleteFoodCatalogItem: (String) -> Unit,
+    onLogFoodItem: (FoodItem, MealSlot, Float) -> Unit,
+    onToggleSkipMeal: (MealSlot) -> Unit,
+    onDeleteFoodLog: (String) -> Unit,
+    onToggleWorkoutExercise: (String) -> Unit,
+    onCompleteWorkoutSession: () -> Unit,
+    onAddWorkoutExercise: (String, String, String, Boolean, Int) -> Unit,
+    onDeleteWorkoutExercise: (String) -> Unit,
     onSelectLocation: (TaskLocation) -> Unit,
     onToggleGpsTracking: (Boolean) -> Unit,
     onTestLocationReminder: () -> Unit,
@@ -154,6 +170,10 @@ fun ProductivityHubScreen(
                 onAddTodo = onAddTodo,
                 onToggleTodo = onToggleTodo,
                 onDeleteTodo = onDeleteTodo,
+                onToggleDailyHabit = onToggleDailyHabit,
+                onAddDailyHabit = onAddDailyHabit,
+                onDeleteDailyHabit = onDeleteDailyHabit,
+                onOpenWorkouts = { onSelectSubTab(HubSubTab.WORKOUTS) },
                 onSelectLocation = onSelectLocation,
                 onToggleGpsTracking = onToggleGpsTracking,
                 onTestLocationReminder = onTestLocationReminder,
@@ -161,6 +181,24 @@ fun ProductivityHubScreen(
                 onSaveZoneManual = onSaveZoneManual,
                 onClearZone = onClearZone,
                 onFetchWatchGps = onFetchWatchGps,
+            )
+
+            HubSubTab.WORKOUTS -> WorkoutsTab(
+                uiState = uiState,
+                onToggleExercise = onToggleWorkoutExercise,
+                onCompleteWorkoutSession = onCompleteWorkoutSession,
+                onAddExercise = onAddWorkoutExercise,
+                onDeleteExercise = onDeleteWorkoutExercise,
+            )
+
+            HubSubTab.FOOD -> FoodTrackerTab(
+                uiState = uiState,
+                onAddFoodCatalogItem = onAddFoodCatalogItem,
+                onToggleFoodCommon = onToggleFoodCommon,
+                onDeleteFoodCatalogItem = onDeleteFoodCatalogItem,
+                onLogFoodItem = onLogFoodItem,
+                onToggleSkipMeal = onToggleSkipMeal,
+                onDeleteFoodLog = onDeleteFoodLog,
             )
 
             HubSubTab.TIME -> TimeManagementTab(
@@ -204,6 +242,10 @@ private fun TodosAndLocationTab(
     onAddTodo: (String, String, TaskLocation, TodoCategory, TaskPriority, String?, String?, String?) -> Unit,
     onToggleTodo: (String) -> Unit,
     onDeleteTodo: (String) -> Unit,
+    onToggleDailyHabit: (String) -> Unit,
+    onAddDailyHabit: (String, String, TaskLocation) -> Unit,
+    onDeleteDailyHabit: (String) -> Unit,
+    onOpenWorkouts: () -> Unit,
     onSelectLocation: (TaskLocation) -> Unit,
     onToggleGpsTracking: (Boolean) -> Unit,
     onTestLocationReminder: () -> Unit,
@@ -215,8 +257,10 @@ private fun TodosAndLocationTab(
     var filterLocation by remember { mutableStateOf<TaskLocation?>(null) }
     var filterCategory by remember { mutableStateOf<TodoCategory?>(null) }
     var showAddTodo by remember { mutableStateOf(false) }
+    var showAddHabit by remember { mutableStateOf(false) }
     var showZoneSetup by remember { mutableStateOf(false) }
     var showWatchGuide by remember { mutableStateOf(false) }
+    val todayIso = LocalDate.now().toString()
     var editingZone by remember { mutableStateOf<LocationZonePoint?>(null) }
 
     val activeZone = uiState.data.activeLocation
@@ -446,6 +490,77 @@ private fun TodosAndLocationTab(
         }
 
         item {
+            SectionCard {
+                SectionHeader(
+                    title = "Constant Daily To-Dos",
+                    subtitle = "${uiState.data.dailyHabits.count { it.completedDateIso == todayIso }}/${uiState.data.dailyHabits.size} done today • Auto-resets daily",
+                    trailing = {
+                        OutlinedButton(onClick = { showAddHabit = true }) {
+                            Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Constant")
+                        }
+                    },
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    uiState.data.dailyHabits.forEach { habit ->
+                        val isDone = habit.completedDateIso == todayIso
+                        Surface(
+                            color = Color(0x12FFFFFF),
+                            shape = RoundedCornerShape(16.dp),
+                            border = BorderStroke(1.dp, Color(0x20FFFFFF)),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onToggleDailyHabit(habit.id) },
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Icon(
+                                    imageVector = if (isDone) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
+                                    contentDescription = null,
+                                    tint = if (isDone) DawnGlassColors.TextMuted else Color.White,
+                                )
+                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(
+                                        text = habit.title,
+                                        style = MaterialTheme.typography.bodyMedium.copy(
+                                            fontWeight = FontWeight.SemiBold,
+                                            textDecoration = if (isDone) TextDecoration.LineThrough else TextDecoration.None,
+                                        ),
+                                        color = if (isDone) DawnGlassColors.TextMuted else Color.White,
+                                    )
+                                    if (habit.subtitle.isNotBlank()) {
+                                        Text(
+                                            text = habit.subtitle,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = DawnGlassColors.TextMuted,
+                                        )
+                                    }
+                                    StatusPill(text = "Daily • ${habit.location.label}")
+                                }
+                                if (habit.linkedFeature == "WORKOUT") {
+                                    TextButton(onClick = onOpenWorkouts) {
+                                        Text("Open")
+                                    }
+                                }
+                                IconButton(onClick = { onDeleteDailyHabit(habit.id) }) {
+                                    Icon(
+                                        Icons.Outlined.Delete,
+                                        contentDescription = "Delete constant to-do",
+                                        tint = DawnGlassColors.TextMuted,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        item {
             SectionHeader(
                 title = "To-Do List",
                 subtitle = "${uiState.data.todos.count { !it.isCompleted }} pending",
@@ -598,6 +713,16 @@ private fun TodosAndLocationTab(
         )
     }
 
+    if (showAddHabit) {
+        AddDailyHabitDialog(
+            onDismiss = { showAddHabit = false },
+            onConfirm = { title, subtitle, loc ->
+                onAddDailyHabit(title, subtitle, loc)
+                showAddHabit = false
+            },
+        )
+    }
+
     editingZone?.let { zone ->
         ManualZoneDialog(
             zone = zone,
@@ -608,6 +733,47 @@ private fun TodosAndLocationTab(
             },
         )
     }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AddDailyHabitDialog(
+    onDismiss: () -> Unit,
+    onConfirm: (String, String, TaskLocation) -> Unit,
+) {
+    var title by remember { mutableStateOf("") }
+    var subtitle by remember { mutableStateOf("") }
+    var location by remember { mutableStateOf(TaskLocation.HOME) }
+
+    GlassDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("New Constant Daily To-Do") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Habit / To-Do Title") }, singleLine = true)
+                OutlinedTextField(value = subtitle, onValueChange = { subtitle = it }, label = { Text("Note (optional)") }, singleLine = true)
+                Text("Location Tag", style = MaterialTheme.typography.labelMedium)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf(TaskLocation.HOME, TaskLocation.COLLEGE, TaskLocation.ANYWHERE).forEach { loc ->
+                        FilterChip(
+                            selected = location == loc,
+                            onClick = { location = loc },
+                            label = { Text(loc.label) },
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = { onConfirm(title, subtitle, location) },
+                enabled = title.isNotBlank(),
+            ) {
+                Text("Add")
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
 }
 
 @Composable
@@ -624,7 +790,7 @@ private fun ManualZoneDialog(
     val lng = lngText.toDoubleOrNull()
     val rad = radText.toFloatOrNull() ?: 300f
 
-    AlertDialog(
+    GlassDialog(
         onDismissRequest = onDismiss,
         title = { Text("Set ${zone.name} Coordinates") },
         text = {

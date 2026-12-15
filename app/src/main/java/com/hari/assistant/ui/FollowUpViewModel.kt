@@ -21,15 +21,20 @@ import com.hari.assistant.model.CalendarNote
 import com.hari.assistant.model.ClassPeriod
 import com.hari.assistant.model.Classmate
 import com.hari.assistant.model.CollegeLeaveCycleRule
+import com.hari.assistant.model.DailyHabit
 import com.hari.assistant.model.DayAttendanceRecord
 import com.hari.assistant.model.ExamGapDay
 import com.hari.assistant.model.ExamItem
 import com.hari.assistant.model.ExamPauseMode
 import com.hari.assistant.model.ExamType
 import com.hari.assistant.model.FollowUpAppData
+import com.hari.assistant.model.FoodHealthTag
+import com.hari.assistant.model.FoodItem
+import com.hari.assistant.model.FoodLogEntry
 import com.hari.assistant.model.JournalEntry
 import com.hari.assistant.model.JournalMood
 import com.hari.assistant.model.LeaveType
+import com.hari.assistant.model.MealSlot
 import com.hari.assistant.model.NoteDevice
 import com.hari.assistant.model.NoteSyncStatus
 import com.hari.assistant.model.RoutineBlock
@@ -43,6 +48,7 @@ import com.hari.assistant.model.TimeLogEntry
 import com.hari.assistant.model.TodoCategory
 import com.hari.assistant.model.TodoItem
 import com.hari.assistant.model.WIDGET_ACTIVITY_OPTIONS
+import com.hari.assistant.model.WorkoutExercise
 import com.hari.assistant.widget.ClassWidgetProvider
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -77,6 +83,8 @@ enum class AttendanceSubTab(val label: String) {
 
 enum class HubSubTab(val label: String) {
     TODOS("To-Do & GPS"),
+    WORKOUTS("Workouts"),
+    FOOD("Food"),
     TIME("Time Log"),
     SYLLABUS("Syllabus"),
     NOTES("Shared Notes"),
@@ -598,8 +606,250 @@ class FollowUpViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun deleteTodo(todoId: String) {
-        updateData { data ->
+        updateData(refreshWidgets = true) { data ->
             data.copy(todos = data.todos.filterNot { it.id == todoId })
+        }
+    }
+
+    // --- Constant Daily To-Dos (Habits) ---
+    fun toggleDailyHabit(habitId: String) {
+        val todayIso = LocalDate.now().toString()
+        updateData(refreshWidgets = true) { data ->
+            data.copy(
+                dailyHabits = data.dailyHabits.map { h ->
+                    if (h.id == habitId) {
+                        val nextDone = if (h.completedDateIso == todayIso) "" else todayIso
+                        h.copy(completedDateIso = nextDone)
+                    } else {
+                        h
+                    }
+                },
+            )
+        }
+    }
+
+    fun addDailyHabit(title: String, subtitle: String, location: TaskLocation) {
+        if (title.isBlank()) return
+        updateData(refreshWidgets = true) { data ->
+            data.copy(
+                dailyHabits = data.dailyHabits + DailyHabit(
+                    title = title.trim(),
+                    subtitle = subtitle.trim(),
+                    location = location,
+                ),
+            )
+        }
+        showBanner("Added constant daily to-do: ${title.trim()}.")
+    }
+
+    fun deleteDailyHabit(habitId: String) {
+        updateData(refreshWidgets = true) { data ->
+            data.copy(dailyHabits = data.dailyHabits.filterNot { it.id == habitId })
+        }
+    }
+
+    // --- Food Tracker ---
+    fun addFoodCatalogItem(
+        name: String,
+        calories: Int,
+        proteinGrams: Int,
+        servingLabel: String,
+        healthTag: FoodHealthTag,
+        isCommonlyEaten: Boolean,
+    ) {
+        if (name.isBlank() || calories < 0) return
+        updateData { data ->
+            data.copy(
+                foodCatalog = listOf(
+                    FoodItem(
+                        name = name.trim(),
+                        calories = calories,
+                        proteinGrams = proteinGrams.coerceAtLeast(0),
+                        servingLabel = servingLabel.trim().ifBlank { "1 serving" },
+                        healthTag = healthTag,
+                        isCommonlyEaten = isCommonlyEaten,
+                    ),
+                ) + data.foodCatalog,
+            )
+        }
+        showBanner("Saved ${name.trim()} ($calories kcal) to Food catalog.")
+    }
+
+    fun toggleFoodCommonlyEaten(foodId: String) {
+        updateData { data ->
+            data.copy(
+                foodCatalog = data.foodCatalog.map { item ->
+                    if (item.id == foodId) item.copy(isCommonlyEaten = !item.isCommonlyEaten) else item
+                },
+            )
+        }
+    }
+
+    fun deleteFoodCatalogItem(foodId: String) {
+        updateData { data ->
+            data.copy(foodCatalog = data.foodCatalog.filterNot { it.id == foodId })
+        }
+    }
+
+    fun logFoodItem(food: FoodItem, mealSlot: MealSlot, servings: Float = 1f) {
+        val todayIso = LocalDate.now().toString()
+        val safeServings = servings.coerceIn(0.25f, 10f)
+        val totalCals = (food.calories * safeServings).roundToInt()
+        val totalProt = (food.proteinGrams * safeServings).roundToInt()
+        updateData { data ->
+            // Clear any skipped marker for this slot today if user logs food in it
+            val filtered = data.foodLogs.filterNot {
+                it.dateIso == todayIso && it.mealSlot == mealSlot && it.isSkipped
+            }
+            data.copy(
+                foodLogs = listOf(
+                    FoodLogEntry(
+                        dateIso = todayIso,
+                        mealSlot = mealSlot,
+                        foodId = food.id,
+                        foodName = food.name,
+                        calories = totalCals,
+                        proteinGrams = totalProt,
+                        healthTag = food.healthTag,
+                        servings = safeServings,
+                        isSkipped = false,
+                    ),
+                ) + filtered,
+            )
+        }
+        showBanner("Logged ${food.name} ($totalCals kcal • ${food.healthTag.label}).")
+    }
+
+    fun toggleSkipMeal(mealSlot: MealSlot) {
+        val todayIso = LocalDate.now().toString()
+        var markedSkipped = false
+        updateData { data ->
+            val existingSkip = data.foodLogs.firstOrNull {
+                it.dateIso == todayIso && it.mealSlot == mealSlot && it.isSkipped
+            }
+            val nextLogs = if (existingSkip != null) {
+                data.foodLogs.filterNot { it.id == existingSkip.id }
+            } else {
+                markedSkipped = true
+                listOf(
+                    FoodLogEntry(
+                        dateIso = todayIso,
+                        mealSlot = mealSlot,
+                        foodName = "Skipped ${mealSlot.label}",
+                        calories = 0,
+                        proteinGrams = 0,
+                        healthTag = FoodHealthTag.UNHEALTHY,
+                        servings = 0f,
+                        isSkipped = true,
+                    ),
+                ) + data.foodLogs
+            }
+            data.copy(foodLogs = nextLogs)
+        }
+        showBanner(
+            if (markedSkipped) "Marked ${mealSlot.label} as skipped today."
+            else "Removed skipped flag for ${mealSlot.label}.",
+        )
+    }
+
+    fun deleteFoodLog(logId: String) {
+        updateData { data ->
+            data.copy(foodLogs = data.foodLogs.filterNot { it.id == logId })
+        }
+    }
+
+    // --- Home Workouts ---
+    fun toggleWorkoutExercise(exerciseId: String) {
+        val todayIso = LocalDate.now().toString()
+        updateData(refreshWidgets = true) { data ->
+            val nextExercises = data.workoutExercises.map { ex ->
+                if (ex.id == exerciseId) {
+                    val nextDone = if (ex.completedDateIso == todayIso) "" else todayIso
+                    ex.copy(completedDateIso = nextDone)
+                } else {
+                    ex
+                }
+            }
+            val allDoneToday = nextExercises.isNotEmpty() && nextExercises.all { it.completedDateIso == todayIso }
+            val nextHabits = data.dailyHabits.map { h ->
+                if (h.id == "habit_workouts" || h.linkedFeature == "WORKOUT") {
+                    h.copy(completedDateIso = if (allDoneToday) todayIso else "")
+                } else {
+                    h
+                }
+            }
+            val nextHistory = if (allDoneToday && todayIso !in data.workoutHistoryDates) {
+                (data.workoutHistoryDates + todayIso).sortedDescending()
+            } else {
+                data.workoutHistoryDates
+            }
+            data.copy(
+                workoutExercises = nextExercises,
+                dailyHabits = nextHabits,
+                workoutHistoryDates = nextHistory,
+            )
+        }
+    }
+
+    fun completeWorkoutSession() {
+        val todayIso = LocalDate.now().toString()
+        updateData(refreshWidgets = true) { data ->
+            val nextExercises = data.workoutExercises.map { it.copy(completedDateIso = todayIso) }
+            val nextHabits = data.dailyHabits.map { h ->
+                if (h.id == "habit_workouts" || h.linkedFeature == "WORKOUT") {
+                    h.copy(completedDateIso = todayIso)
+                } else {
+                    h
+                }
+            }
+            val nextHistory = if (todayIso !in data.workoutHistoryDates) {
+                (data.workoutHistoryDates + todayIso).sortedDescending()
+            } else {
+                data.workoutHistoryDates
+            }
+            val nextLogs = listOf(
+                TimeLogEntry(
+                    category = TimeCategory.EXERCISE,
+                    label = "Home Workout Routine",
+                    dateIso = todayIso,
+                    durationMinutes = 20,
+                ),
+            ) + data.timeLogs
+            data.copy(
+                workoutExercises = nextExercises,
+                dailyHabits = nextHabits,
+                workoutHistoryDates = nextHistory,
+                timeLogs = nextLogs,
+            )
+        }
+        showBanner("Workout complete — marked Workouts daily habit done!")
+    }
+
+    fun addWorkoutExercise(
+        name: String,
+        targetSpec: String,
+        notes: String,
+        isTimerBased: Boolean,
+        defaultSeconds: Int,
+    ) {
+        if (name.isBlank()) return
+        updateData { data ->
+            data.copy(
+                workoutExercises = data.workoutExercises + WorkoutExercise(
+                    name = name.trim(),
+                    targetSpec = targetSpec.trim().ifBlank { "10-15 reps" },
+                    notes = notes.trim(),
+                    isTimerBased = isTimerBased,
+                    defaultSeconds = if (isTimerBased) defaultSeconds.coerceAtLeast(10) else 0,
+                ),
+            )
+        }
+        showBanner("Added ${name.trim()} to Home Workouts.")
+    }
+
+    fun deleteWorkoutExercise(exerciseId: String) {
+        updateData { data ->
+            data.copy(workoutExercises = data.workoutExercises.filterNot { it.id == exerciseId })
         }
     }
 

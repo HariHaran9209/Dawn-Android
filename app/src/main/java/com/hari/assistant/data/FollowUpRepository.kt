@@ -36,8 +36,13 @@ class FollowUpRepository(
         return runCatching {
             val raw = sourceFile.readText()
             val decoded = json.decodeFromString<FollowUpAppData>(raw)
-            if (sourceFile != dataFile) save(decoded)
-            decoded
+            val upgraded = decoded.copy(
+                dailyHabits = decoded.dailyHabits.ifEmpty { SeedDataFactory.createDefaultDailyHabits() },
+                foodCatalog = decoded.foodCatalog.ifEmpty { SeedDataFactory.createDefaultFoodCatalog() },
+                workoutExercises = decoded.workoutExercises.ifEmpty { SeedDataFactory.createDefaultWorkoutExercises() },
+            )
+            if (sourceFile != dataFile || upgraded != decoded) save(upgraded)
+            upgraded
         }.getOrElse {
             val seed = SeedDataFactory.createDefaultData()
             save(seed)

@@ -364,6 +364,67 @@ data class LocationTimeWindows(
 )
 
 @Serializable
+data class DailyHabit(
+    val id: String = UUID.randomUUID().toString(),
+    val title: String,
+    val subtitle: String = "",
+    val location: TaskLocation = TaskLocation.HOME,
+    val completedDateIso: String = "",
+    val linkedFeature: String = "",
+)
+
+@Serializable
+enum class FoodHealthTag(val label: String) {
+    HEALTHY("Healthy"),
+    UNHEALTHY("Unhealthy"),
+}
+
+@Serializable
+enum class MealSlot(val label: String) {
+    BREAKFAST("Breakfast"),
+    LUNCH("Lunch"),
+    DINNER("Dinner"),
+    SNACK("Snack"),
+}
+
+@Serializable
+data class FoodItem(
+    val id: String = UUID.randomUUID().toString(),
+    val name: String,
+    val calories: Int,
+    val proteinGrams: Int = 0,
+    val servingLabel: String = "1 serving",
+    val healthTag: FoodHealthTag = FoodHealthTag.HEALTHY,
+    val isCommonlyEaten: Boolean = true,
+)
+
+@Serializable
+data class FoodLogEntry(
+    val id: String = UUID.randomUUID().toString(),
+    val dateIso: String,
+    val mealSlot: MealSlot = MealSlot.SNACK,
+    val foodId: String = "",
+    val foodName: String,
+    val calories: Int = 0,
+    val proteinGrams: Int = 0,
+    val healthTag: FoodHealthTag = FoodHealthTag.HEALTHY,
+    val servings: Float = 1f,
+    val isSkipped: Boolean = false,
+    val timestampEpochMillis: Long = System.currentTimeMillis(),
+)
+
+@Serializable
+data class WorkoutExercise(
+    val id: String = UUID.randomUUID().toString(),
+    val name: String,
+    val targetSpec: String,
+    val notes: String = "",
+    val isTimerBased: Boolean = false,
+    val defaultSeconds: Int = 0,
+    val completedDateIso: String = "",
+)
+
+@Serializable
 data class FollowUpAppData(
     val config: DayOrderConfig,
     val subjects: List<SubjectInfo>,
@@ -374,6 +435,11 @@ data class FollowUpAppData(
     val examGapSchedules: Map<String, ExamGapDay> = emptyMap(),
     val calendarNotes: List<CalendarNote> = emptyList(),
     val todos: List<TodoItem> = emptyList(),
+    val dailyHabits: List<DailyHabit> = emptyList(),
+    val foodCatalog: List<FoodItem> = emptyList(),
+    val foodLogs: List<FoodLogEntry> = emptyList(),
+    val workoutExercises: List<WorkoutExercise> = emptyList(),
+    val workoutHistoryDates: List<String> = emptyList(),
     val timeLogs: List<TimeLogEntry> = emptyList(),
     val activeTimer: ActiveTimerState = ActiveTimerState(),
     val currentWidgetActivity: TimeCategory = TimeCategory.STUDY,

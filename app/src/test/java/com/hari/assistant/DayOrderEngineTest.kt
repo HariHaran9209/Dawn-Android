@@ -163,6 +163,12 @@ class DayOrderEngineTest {
         assertTrue(seed.syllabi.any { it.subjectId == "pfi" && it.totalPeriods == 45 && it.units.size == 5 })
         assertTrue(seed.syllabi.any { it.subjectId == "phylab" })
         assertTrue(seed.syllabi.any { it.subjectId == "egeblab" })
+        assertEquals(listOf("Workouts", "Medications", "Nasal Spray"), seed.dailyHabits.map { it.title })
+        assertEquals(5, seed.foodCatalog.size)
+        assertTrue(seed.foodCatalog.any { it.isCommonlyEaten })
+        assertEquals(6, seed.workoutExercises.size)
+        assertTrue(seed.workoutExercises.any { it.name == "Squats" && it.targetSpec == "12-15 reps" })
+        assertTrue(seed.workoutExercises.any { it.name == "Plank" })
     }
 
     @Test
