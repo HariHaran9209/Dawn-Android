@@ -459,6 +459,55 @@ data class WorkoutExercise(
 )
 
 @Serializable
+enum class ExpenseEntryType(val label: String) {
+    INCOME("Money In"),
+    EXPENSE("Spent"),
+}
+
+@Serializable
+enum class ExpenseCategory(val label: String, val emoji: String) {
+    FOOD("Food & Snacks", "🍔"),
+    MOVIES_FUN("Movies & Outings", "🎬"),
+    TRAVEL_BUS("Travel / Bus", "🚌"),
+    COLLEGE_SUPPLIES("College / Books", "📚"),
+    SHOPPING("Shopping", "🛍️"),
+    HEALTH_MEDS("Health / Meds", "💊"),
+    BILLS_RECHARGE("Bills / Recharge", "📱"),
+    OTHER("Other", "💸"),
+}
+
+val INCOME_SOURCE_PRESETS = listOf(
+    "Dad",
+    "Mom / Family",
+    "Friend",
+    "Pocket Cash / Gift",
+    "Cashback / Refund",
+    "Freelance / Gig",
+)
+
+@Serializable
+data class ExpenseEntry(
+    val id: String = UUID.randomUUID().toString(),
+    val type: ExpenseEntryType = ExpenseEntryType.EXPENSE,
+    val amount: Double = 0.0,
+    val title: String,
+    val moneySource: String = "Dad (Constant Monthly)",
+    val category: ExpenseCategory = ExpenseCategory.FOOD,
+    val dateIso: String,
+    val monthKey: String = "",
+    val note: String = "",
+    val isConstantMonthly: Boolean = false,
+    val createdAtEpochMillis: Long = System.currentTimeMillis(),
+)
+
+@Serializable
+data class ExpenseConfig(
+    val monthlyDadAllowance: Double = 1000.0,
+    val dadAllowanceEnabled: Boolean = true,
+    val creditedMonths: List<String> = emptyList(),
+)
+
+@Serializable
 data class FollowUpAppData(
     val config: DayOrderConfig,
     val subjects: List<SubjectInfo>,
@@ -474,6 +523,8 @@ data class FollowUpAppData(
     val foodLogs: List<FoodLogEntry> = emptyList(),
     val workoutExercises: List<WorkoutExercise> = emptyList(),
     val workoutHistoryDates: List<String> = emptyList(),
+    val expenseEntries: List<ExpenseEntry> = emptyList(),
+    val expenseConfig: ExpenseConfig = ExpenseConfig(),
     val timeLogs: List<TimeLogEntry> = emptyList(),
     val activeTimer: ActiveTimerState = ActiveTimerState(),
     val currentWidgetActivity: TimeCategory = TimeCategory.STUDY,

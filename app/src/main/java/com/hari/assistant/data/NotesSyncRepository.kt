@@ -123,6 +123,7 @@ object NotesSyncRepository {
         "timeLogs" to { it.timeLogs.mapTo(mutableSetOf()) { x -> x.id } },
         "sharedNotes" to { it.sharedNotes.mapTo(mutableSetOf()) { x -> x.id } },
         "journalEntries" to { it.journalEntries.mapTo(mutableSetOf()) { x -> x.id } },
+        "expenseEntries" to { it.expenseEntries.mapTo(mutableSetOf()) { x -> x.id } },
         "contacts" to { it.classmates.mapTo(mutableSetOf()) { x -> x.id } },
     )
 
@@ -146,6 +147,8 @@ object NotesSyncRepository {
         "foodLogs" to { it.foodLogs },
         "workoutExercises" to { it.workoutExercises },
         "workoutHistoryDates" to { it.workoutHistoryDates },
+        "expenseEntries" to { it.expenseEntries },
+        "expenseConfig" to { it.expenseConfig },
         "timeLogs" to { it.timeLogs },
         "activeTimer" to { it.activeTimer },
         "currentWidgetActivity" to { it.currentWidgetActivity },

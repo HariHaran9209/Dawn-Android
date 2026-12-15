@@ -14,6 +14,7 @@ import com.hari.assistant.domain.AttendanceSummary
 import com.hari.assistant.domain.ClassStatusNow
 import com.hari.assistant.domain.DayOrderEngine
 import com.hari.assistant.domain.DayScheduleInfo
+import com.hari.assistant.domain.ExpenseEngine
 import com.hari.assistant.domain.NextExamCountdown
 import com.hari.assistant.model.ActiveTimerState
 import com.hari.assistant.model.CalendarEventCategory
@@ -27,6 +28,9 @@ import com.hari.assistant.model.ExamGapDay
 import com.hari.assistant.model.ExamItem
 import com.hari.assistant.model.ExamPauseMode
 import com.hari.assistant.model.ExamType
+import com.hari.assistant.model.ExpenseCategory
+import com.hari.assistant.model.ExpenseEntry
+import com.hari.assistant.model.ExpenseEntryType
 import com.hari.assistant.model.FollowUpAppData
 import com.hari.assistant.model.FoodHealthTag
 import com.hari.assistant.model.FoodItem
@@ -89,6 +93,7 @@ enum class HubSubTab(val label: String) {
     TODOS("To-Do & GPS"),
     WORKOUTS("Workouts"),
     FOOD("Food"),
+    EXPENSES("Expenses"),
     TIME("Time Log"),
     SYLLABUS("Syllabus"),
     NOTES("Shared Notes"),
@@ -878,6 +883,82 @@ class FollowUpViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    // --- Expense Manager ---
+    fun addExpenseEntry(
+        amount: Double,
+        title: String,
+        category: ExpenseCategory,
+        moneySource: String,
+        dateIso: String,
+        note: String,
+    ) {
+        if (amount <= 0.0 || title.isBlank()) return
+        val safeDate = dateIso.ifBlank { LocalDate.now().toString() }
+        updateData { data ->
+            data.copy(
+                expenseEntries = listOf(
+                    ExpenseEntry(
+                        type = ExpenseEntryType.EXPENSE,
+                        amount = amount,
+                        title = title.trim(),
+                        moneySource = moneySource.trim().ifBlank { "Dad (Monthly ₹1,000)" },
+                        category = category,
+                        dateIso = safeDate,
+                        monthKey = safeDate.take(7),
+                        note = note.trim(),
+                    ),
+                ) + data.expenseEntries,
+            )
+        }
+        showBanner("Logged spend ${ExpenseEngine.formatRupees(amount)} on ${title.trim()}.")
+    }
+
+    fun addIncomeEntry(
+        amount: Double,
+        moneySource: String,
+        title: String,
+        dateIso: String,
+        note: String,
+    ) {
+        if (amount <= 0.0 || moneySource.isBlank()) return
+        val safeDate = dateIso.ifBlank { LocalDate.now().toString() }
+        updateData { data ->
+            data.copy(
+                expenseEntries = listOf(
+                    ExpenseEntry(
+                        type = ExpenseEntryType.INCOME,
+                        amount = amount,
+                        title = title.trim().ifBlank { "Money from ${moneySource.trim()}" },
+                        moneySource = moneySource.trim(),
+                        category = ExpenseCategory.OTHER,
+                        dateIso = safeDate,
+                        monthKey = safeDate.take(7),
+                        note = note.trim(),
+                    ),
+                ) + data.expenseEntries,
+            )
+        }
+        showBanner("Added ${ExpenseEngine.formatRupees(amount)} from ${moneySource.trim()}.")
+    }
+
+    fun updateExpenseConfig(monthlyDadAllowance: Double?, dadAllowanceEnabled: Boolean?) {
+        val today = LocalDate.now()
+        updateData { data ->
+            val updatedCfg = data.expenseConfig.copy(
+                monthlyDadAllowance = monthlyDadAllowance ?: data.expenseConfig.monthlyDadAllowance,
+                dadAllowanceEnabled = dadAllowanceEnabled ?: data.expenseConfig.dadAllowanceEnabled,
+            )
+            ExpenseEngine.ensureMonthlyDadAllowance(data.copy(expenseConfig = updatedCfg), today)
+        }
+        showBanner("Updated monthly Dad allowance settings.")
+    }
+
+    fun deleteExpenseEntry(entryId: String) {
+        updateData { data ->
+            data.copy(expenseEntries = data.expenseEntries.filterNot { it.id == entryId })
+        }
+    }
+
     // --- Home Workouts ---
     fun toggleWorkoutExercise(exerciseId: String) {
         val todayIso = LocalDate.now().toString()
@@ -1553,6 +1634,8 @@ class FollowUpViewModel(application: Application) : AndroidViewModel(application
         val state = _uiState.value
         val att = state.attendanceSummary
         val pendingCount = state.data.todos.count { !it.isCompleted }
+        val todayIso = LocalDate.now().toString()
+        val expSummary = ExpenseEngine.computeExpenseSummary(state.data.expenseEntries, todayIso.take(7), todayIso)
         val nextExamText = state.nextExamCountdown?.let {
             val label = it.exam.customSubjectName.ifBlank { it.subject?.shortName ?: "" }
             "${it.exam.examType.label} $label in ${DayOrderEngine.formatDurationHms(it.remainingSeconds)}"
@@ -1564,6 +1647,7 @@ class FollowUpViewModel(application: Application) : AndroidViewModel(application
             - Attendance (Manual): ${"%.1f".format(att.overallPercent)}%
             - Next Exam: $nextExamText
             - Pending To-Dos: $pendingCount (currently at ${state.data.activeLocation.label})
+            - Wallet Balance: ${ExpenseEngine.formatRupees(expSummary.availableBalance)} (Spent this month: ${ExpenseEngine.formatRupees(expSummary.monthSpent)})
             Give me 3 direct action items for today.
         """.trimIndent()
     }

@@ -1,6 +1,7 @@
 package com.hari.assistant.data
 
 import android.content.Context
+import com.hari.assistant.domain.ExpenseEngine
 import com.hari.assistant.domain.SeedDataFactory
 import com.hari.assistant.model.FollowUpAppData
 import kotlinx.serialization.Serializable
@@ -47,11 +48,12 @@ class FollowUpRepository(
         return runCatching {
             val raw = sourceFile.readText()
             val decoded = json.decodeFromString<FollowUpAppData>(raw)
-            val upgraded = decoded.copy(
+            val preUpgraded = decoded.copy(
                 dailyHabits = decoded.dailyHabits.ifEmpty { SeedDataFactory.createDefaultDailyHabits() },
                 foodCatalog = decoded.foodCatalog.ifEmpty { SeedDataFactory.createDefaultFoodCatalog() },
                 workoutExercises = decoded.workoutExercises.ifEmpty { SeedDataFactory.createDefaultWorkoutExercises() },
             )
+            val upgraded = ExpenseEngine.ensureMonthlyDadAllowance(preUpgraded)
             if (sourceFile != dataFile || upgraded != decoded) save(upgraded)
             upgraded
         }.getOrElse {

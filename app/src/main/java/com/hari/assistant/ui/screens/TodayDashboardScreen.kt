@@ -98,6 +98,7 @@ fun TodayDashboardScreen(
     onToggleDailyHabit: (String) -> Unit,
     onOpenWorkouts: () -> Unit,
     onOpenFood: () -> Unit,
+    onOpenExpenses: () -> Unit,
     onOpenAttendance: (AttendanceSubTab) -> Unit,
     onOpenExams: () -> Unit,
     onOpenSyllabus: () -> Unit,
@@ -121,6 +122,11 @@ fun TodayDashboardScreen(
     val workoutDoneCount = uiState.data.workoutExercises.count { it.completedDateIso == todayStr }
     val workoutTotalCount = uiState.data.workoutExercises.size
     val habitsDoneCount = uiState.data.dailyHabits.count { it.completedDateIso == todayStr }
+    val expenseSummary = com.hari.assistant.domain.ExpenseEngine.computeExpenseSummary(
+        uiState.data.expenseEntries,
+        todayStr.take(7),
+        todayStr,
+    )
 
     val totalTopics = uiState.data.syllabi.sumOf { s -> s.units.sumOf { u -> u.topics.size } }
     val personalDone = uiState.data.syllabi.sumOf { s -> s.units.sumOf { u -> u.topics.count { it.isPersonalCompleted } } }
@@ -811,6 +817,18 @@ fun TodayDashboardScreen(
                     accent = Color.White,
                 )
             }
+        }
+
+        item {
+            MetricTile(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onOpenExpenses),
+                title = "Money & Expenses (Dad: ${com.hari.assistant.domain.ExpenseEngine.formatRupees(expenseSummary.dadAllowanceThisMonth)}/mo)",
+                value = "Have ${com.hari.assistant.domain.ExpenseEngine.formatRupees(expenseSummary.availableBalance)}",
+                subtext = "Spent ${todayStr.take(7)}: ${com.hari.assistant.domain.ExpenseEngine.formatRupees(expenseSummary.monthSpent)} • Today: ${com.hari.assistant.domain.ExpenseEngine.formatRupees(expenseSummary.todaySpent)}",
+                accent = if (expenseSummary.availableBalance >= 0.0) DawnGlassColors.Mint else DawnGlassColors.Coral,
+            )
         }
 
         // 6. AI Discipline Coach Bridge

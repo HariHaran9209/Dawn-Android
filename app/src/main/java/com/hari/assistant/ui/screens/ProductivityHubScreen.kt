@@ -76,6 +76,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.hari.assistant.domain.DayOrderEngine
+import com.hari.assistant.model.ExpenseCategory
 import com.hari.assistant.model.FoodHealthTag
 import com.hari.assistant.model.FoodItem
 import com.hari.assistant.model.JournalEntry
@@ -125,6 +126,10 @@ fun ProductivityHubScreen(
     onLogFoodItem: (FoodItem, MealSlot, Float) -> Unit,
     onToggleSkipMeal: (MealSlot) -> Unit,
     onDeleteFoodLog: (String) -> Unit,
+    onAddExpense: (Double, String, ExpenseCategory, String, String, String) -> Unit,
+    onAddIncome: (Double, String, String, String, String) -> Unit,
+    onUpdateExpenseConfig: (Double?, Boolean?) -> Unit,
+    onDeleteExpenseEntry: (String) -> Unit,
     onToggleWorkoutExercise: (String) -> Unit,
     onCompleteWorkoutSession: () -> Unit,
     onAddWorkoutExercise: (String, String, String, Boolean, Int) -> Unit,
@@ -199,6 +204,14 @@ fun ProductivityHubScreen(
                 onLogFoodItem = onLogFoodItem,
                 onToggleSkipMeal = onToggleSkipMeal,
                 onDeleteFoodLog = onDeleteFoodLog,
+            )
+
+            HubSubTab.EXPENSES -> ExpenseManagerTab(
+                uiState = uiState,
+                onAddExpense = onAddExpense,
+                onAddIncome = onAddIncome,
+                onUpdateExpenseConfig = onUpdateExpenseConfig,
+                onDeleteExpenseEntry = onDeleteExpenseEntry,
             )
 
             HubSubTab.TIME -> TimeManagementTab(

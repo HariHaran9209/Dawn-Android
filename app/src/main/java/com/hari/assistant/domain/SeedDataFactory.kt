@@ -701,6 +701,8 @@ object SeedDataFactory {
             foodLogs = emptyList(),
             workoutExercises = createDefaultWorkoutExercises(),
             workoutHistoryDates = emptyList(),
+            expenseConfig = ExpenseEngine.createDefaultExpenseConfig(today.toString().take(7)),
+            expenseEntries = listOf(ExpenseEngine.createMonthlyDadEntry(today.toString().take(7), 1000.0)),
             timeLogs = emptyList(),
             activeTimer = ActiveTimerState(),
             currentWidgetActivity = TimeCategory.STUDY,
