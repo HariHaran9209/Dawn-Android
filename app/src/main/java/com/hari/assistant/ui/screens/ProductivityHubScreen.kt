@@ -1243,13 +1243,13 @@ private fun SharedNotesTab(
         item {
             SectionCard(containerColor = MaterialTheme.colorScheme.surfaceVariant) {
                 SectionHeader(
-                    title = "Shared Notes (Cloud Sync)",
+                    title = "Cloud Sync & Shared Notes",
                     subtitle = uiState.data.lastSyncedLabel,
                     trailing = {
                         Button(onClick = onSyncNotesWithLaptop) {
                             Icon(Icons.Outlined.Sync, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Sync")
+                            Text("Sync All")
                         }
                     },
                 )

@@ -1,7 +1,40 @@
 package com.hari.assistant.model
 
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.descriptors.PrimitiveKind
+import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
+import kotlinx.serialization.json.JsonDecoder
+import kotlinx.serialization.json.JsonPrimitive
 import java.util.UUID
+
+object FlexibleColorLongSerializer : KSerializer<Long> {
+    override val descriptor: SerialDescriptor =
+        PrimitiveSerialDescriptor("FlexibleColorLong", PrimitiveKind.LONG)
+
+    override fun deserialize(decoder: Decoder): Long {
+        val jsonDecoder = decoder as? JsonDecoder
+        if (jsonDecoder != null) {
+            val element = jsonDecoder.decodeJsonElement()
+            if (element is JsonPrimitive) {
+                if (!element.isString) {
+                    return element.content.toLongOrNull() ?: 0xFF7AA7FFL
+                }
+                val raw = element.content.trim().removePrefix("#").removePrefix("0x").removePrefix("0X")
+                val normalized = if (raw.length == 6) "FF$raw" else raw
+                return normalized.toLongOrNull(16) ?: 0xFF7AA7FFL
+            }
+        }
+        return decoder.decodeLong()
+    }
+
+    override fun serialize(encoder: Encoder, value: Long) {
+        encoder.encodeLong(value)
+    }
+}
 
 @Serializable
 enum class CollegeLeaveCycleRule {
@@ -57,6 +90,7 @@ data class SubjectInfo(
     val faculty: String,
     val defaultRoom: String = "",
     val credits: Int = 4,
+    @Serializable(with = FlexibleColorLongSerializer::class)
     val colorHex: Long = 0xFF7AA7FF,
     val baselineAttended: Int = 0,
     val baselineTotal: Int = 0,

@@ -13,6 +13,7 @@ import android.widget.RemoteViews
 import com.hari.assistant.MainActivity
 import com.hari.assistant.R
 import com.hari.assistant.data.FollowUpRepository
+import com.hari.assistant.data.NotesSyncRepository
 import com.hari.assistant.domain.DayOrderEngine
 import com.hari.assistant.domain.DayScheduleStatus
 import com.hari.assistant.model.TaskLocation
@@ -42,7 +43,10 @@ class ClassWidgetProvider : AppWidgetProvider() {
                 if (selected != null) {
                     val repo = FollowUpRepository(context)
                     val current = repo.load()
-                    repo.save(current.copy(currentWidgetActivity = selected))
+                    val updated = current.copy(currentWidgetActivity = selected)
+                    val nextMeta = NotesSyncRepository.recordLocalChanges(current, updated, repo.loadSyncMeta())
+                    repo.save(updated)
+                    repo.saveSyncMeta(nextMeta)
                 }
                 updateAllWidgets(context)
             }

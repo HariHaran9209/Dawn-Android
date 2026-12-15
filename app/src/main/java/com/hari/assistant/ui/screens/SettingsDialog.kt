@@ -429,7 +429,7 @@ fun SettingsDialog(
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedButton(onClick = onTestCloud) { Text("Test Server") }
-                            Button(onClick = onSyncCloud) { Text("Sync Notes") }
+                            Button(onClick = onSyncCloud) { Text("Sync All Now") }
                         }
                     }
                 }

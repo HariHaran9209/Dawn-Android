@@ -6,10 +6,10 @@ import android.content.ComponentName
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.hari.assistant.data.FollowUpRepository
+import com.hari.assistant.data.FullStateSyncResult
 import com.hari.assistant.data.GpsReading
 import com.hari.assistant.data.LocationReminderManager
 import com.hari.assistant.data.NotesSyncRepository
-import com.hari.assistant.data.NotesSyncResult
 import com.hari.assistant.domain.AttendanceSummary
 import com.hari.assistant.domain.ClassStatusNow
 import com.hari.assistant.domain.DayOrderEngine
@@ -50,12 +50,16 @@ import com.hari.assistant.model.TodoItem
 import com.hari.assistant.model.WIDGET_ACTIVITY_OPTIONS
 import com.hari.assistant.model.WorkoutExercise
 import com.hari.assistant.widget.ClassWidgetProvider
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.json.JsonObject
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -115,7 +119,11 @@ class FollowUpViewModel(application: Application) : AndroidViewModel(application
 
     private val repository = FollowUpRepository(application)
     val locationManager = LocationReminderManager(application)
-    private val deletedNoteIds = mutableListOf<String>()
+    private val syncMutex = Mutex()
+    private var debouncedSyncJob: Job? = null
+
+    @Volatile
+    private var localRevision: Long = 0L
 
     private val _uiState = MutableStateFlow(buildInitialState(repository.load()))
     val uiState: StateFlow<FollowUpUiState> = _uiState.asStateFlow()
@@ -125,6 +133,13 @@ class FollowUpViewModel(application: Application) : AndroidViewModel(application
             while (true) {
                 delay(1000L)
                 refreshTick()
+            }
+        }
+        viewModelScope.launch {
+            syncAllWithCloud(showBannerOnResult = false)
+            while (true) {
+                delay(25_000L)
+                syncAllWithCloud(showBannerOnResult = false)
             }
         }
         val initialData = _uiState.value.data
@@ -175,15 +190,20 @@ class FollowUpViewModel(application: Application) : AndroidViewModel(application
         refreshWidgets: Boolean = false,
         transform: (FollowUpAppData) -> FollowUpAppData,
     ) {
-        updateData(refreshWidgets, transform)
+        updateData(refreshWidgets = refreshWidgets, transform = transform)
     }
 
     private fun updateData(
         refreshWidgets: Boolean = false,
+        triggerSync: Boolean = true,
         transform: (FollowUpAppData) -> FollowUpAppData,
     ) {
+        var prevSnapshot: FollowUpAppData? = null
+        var nextSnapshot: FollowUpAppData? = null
         _uiState.update { current ->
             val updated = transform(current.data)
+            prevSnapshot = current.data
+            nextSnapshot = updated
             repository.save(updated)
             val realNow = LocalDateTime.now()
             val realToday = realNow.toLocalDate()
@@ -198,8 +218,108 @@ class FollowUpViewModel(application: Application) : AndroidViewModel(application
                 activeTimerElapsedSeconds = computeTimerElapsedSeconds(updated.activeTimer),
             )
         }
+        val prev = prevSnapshot
+        val next = nextSnapshot
+        if (triggerSync && prev != null && next != null && prev != next) {
+            val nextMeta = NotesSyncRepository.recordLocalChanges(prev, next, repository.loadSyncMeta())
+            repository.saveSyncMeta(nextMeta)
+            localRevision++
+            if (NotesSyncRepository.isConfiguredCloudEndpoint(next.laptopSyncEndpoint)) {
+                scheduleDebouncedCloudSync()
+            }
+        }
         if (refreshWidgets) {
             ClassWidgetProvider.updateAllWidgets(getApplication())
+        }
+    }
+
+    private fun applyCloudPayloadToState(
+        cloudPayload: JsonObject?,
+        dirtySections: Set<String>,
+        stamp: String,
+    ) {
+        _uiState.update { current ->
+            val merged = NotesSyncRepository.applyCloudSnapshot(
+                localData = current.data,
+                cloudPayload = cloudPayload,
+                dirtySections = dirtySections,
+            ).copy(lastSyncedLabel = stamp)
+            repository.save(merged)
+            val realNow = LocalDateTime.now()
+            val realToday = realNow.toLocalDate()
+            current.copy(
+                data = merged,
+                effectiveNow = realNow,
+                classStatusNow = DayOrderEngine.resolveClassStatusNow(merged, realNow, realToday),
+                upcomingRotation = DayOrderEngine.resolveUpcomingRotation(merged, realToday, 10, realToday),
+                attendanceSummary = DayOrderEngine.computeAttendanceSummary(merged, realToday),
+                nextExamCountdown = DayOrderEngine.resolveNextExam(merged, realNow),
+                isOnLeaveToday = DayOrderEngine.isDateOnLeave(merged, realToday),
+                activeTimerElapsedSeconds = computeTimerElapsedSeconds(merged.activeTimer),
+            )
+        }
+        ClassWidgetProvider.updateAllWidgets(getApplication())
+    }
+
+    private fun scheduleDebouncedCloudSync() {
+        debouncedSyncJob?.cancel()
+        debouncedSyncJob = viewModelScope.launch {
+            delay(1500L)
+            syncAllWithCloud(showBannerOnResult = false)
+        }
+    }
+
+    private suspend fun syncAllWithCloud(showBannerOnResult: Boolean) {
+        syncMutex.withLock {
+            val snapshot = _uiState.value.data
+            if (!NotesSyncRepository.isConfiguredCloudEndpoint(snapshot.laptopSyncEndpoint)) {
+                if (showBannerOnResult) {
+                    showBanner("Set your real Cloud / Render URL in Settings first.")
+                }
+                return
+            }
+            val startRevision = localRevision
+            val startTimeMs = System.currentTimeMillis()
+            val meta = repository.loadSyncMeta()
+            when (
+                val result = NotesSyncRepository.syncAppState(
+                    rawEndpoint = snapshot.laptopSyncEndpoint,
+                    appSecret = snapshot.appSecret,
+                    data = snapshot,
+                    meta = meta,
+                )
+            ) {
+                is FullStateSyncResult.Success -> {
+                    val updatedMeta = NotesSyncRepository.mergeSyncMetaFromCloud(
+                        currentMeta = repository.loadSyncMeta(),
+                        serverSectionUpdatedAt = result.sectionUpdatedAt,
+                        flushedDeletedIds = result.flushedDeletedIds,
+                    )
+                    repository.saveSyncMeta(updatedMeta)
+                    val dirtySections = if (localRevision != startRevision) {
+                        updatedMeta.sectionUpdatedAt
+                            .filterValues { it >= startTimeMs }
+                            .keys
+                    } else {
+                        emptySet()
+                    }
+                    val nowTime = LocalTime.now()
+                    val stamp = "Synced all at %02d:%02d with Cloud".format(nowTime.hour, nowTime.minute)
+                    applyCloudPayloadToState(result.payload, dirtySections, stamp)
+                    if (showBannerOnResult) {
+                        showBanner(result.message)
+                    }
+                }
+
+                is FullStateSyncResult.Failure -> {
+                    if (showBannerOnResult) {
+                        updateData(triggerSync = false) { data ->
+                            data.copy(lastSyncedLabel = result.message)
+                        }
+                        showBanner(result.message)
+                    }
+                }
+            }
         }
     }
 
@@ -1277,7 +1397,6 @@ class FollowUpViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun deleteSharedNote(noteId: String) {
-        deletedNoteIds.add(noteId)
         updateData { data ->
             data.copy(sharedNotes = data.sharedNotes.filterNot { it.id == noteId })
         }
@@ -1307,36 +1426,9 @@ class FollowUpViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun syncNotesWithLaptop() {
-        val current = _uiState.value.data
+        debouncedSyncJob?.cancel()
         viewModelScope.launch {
-            when (
-                val result = NotesSyncRepository.syncNotes(
-                    rawEndpoint = current.laptopSyncEndpoint,
-                    appSecret = current.appSecret,
-                    localNotes = current.sharedNotes,
-                    deletedIds = deletedNoteIds.toList(),
-                )
-            ) {
-                is NotesSyncResult.Success -> {
-                    deletedNoteIds.clear()
-                    val nowTime = LocalTime.now()
-                    val stamp = "Synced at %02d:%02d with Cloud".format(nowTime.hour, nowTime.minute)
-                    updateData { data ->
-                        data.copy(
-                            sharedNotes = result.notes,
-                            lastSyncedLabel = stamp,
-                        )
-                    }
-                    showBanner(result.message)
-                }
-
-                is NotesSyncResult.Failure -> {
-                    updateData { data ->
-                        data.copy(lastSyncedLabel = result.message)
-                    }
-                    showBanner(result.message)
-                }
-            }
+            syncAllWithCloud(showBannerOnResult = true)
         }
     }
 
@@ -1435,6 +1527,8 @@ class FollowUpViewModel(application: Application) : AndroidViewModel(application
 
     // --- Reset & AI Coach ---
     fun resetPlaceholderData() {
+        debouncedSyncJob?.cancel()
+        localRevision++
         val reset = repository.resetToSeedData()
         _uiState.update {
             buildInitialState(reset).copy(bannerMessage = "Reset all modules to clean defaults.")
